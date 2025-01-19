@@ -1,14 +1,18 @@
 { lib, pkgs, ... }:
 {
-  users.users.david = {
-    isNormalUser = true;
-    description = "david";
-    extraGroups = [
-      "networkmanager"
-      "libvirtd"
-      "wheel"
-      "video"
-    ];
+  users = {
+    mutableUsers = true;
+    users.david = {
+      initialHashedPassword = "***REMOVED***";
+      isNormalUser = true;
+      description = "david";
+      extraGroups = [
+        "networkmanager"
+        "libvirtd"
+        "wheel"
+        "video"
+      ];
+    };
   };
   services.udev = {
     enable = true;
