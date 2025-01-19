@@ -22,6 +22,7 @@
       email = "ulic.youthlic@gmail.com";
       name = "ulic-youthlic";
       signKey = "C6FCBD7F49E1CBBABD6661F7FC02063F04331A95";
+      encrypt-credential = true;
     };
     fish.enable = true;
     bash.enable = true;
@@ -125,14 +126,20 @@
     };
   };
 
-  sops.secrets."ssh-private-key" = {
-    mode = "0600";
-    path = "${config.home.homeDirectory}/.ssh/id_ed25519";
+  sops.secrets = {
+    "ssh-private-key/tytonidae" = {
+      mode = "0600";
+      path = "${config.home.homeDirectory}/.ssh/id_ed25519_tytonidae";
+    };
+    "ssh-private-key/akun" = {
+      mode = "0600";
+      path = "${config.home.homeDirectory}/.ssh/id_ed25519_akun";
+    };
+    "ssh-config" = {
+      mode = "0400";
+      format = "yaml";
+      sopsFile = rootPath + "/secrets/ssh-config.yaml";
+    };
   };
 
-  sops.secrets."ssh-config" = {
-    mode = "0400";
-    format = "yaml";
-    sopsFile = rootPath + "/secrets/ssh-config.yaml";
-  };
 }
