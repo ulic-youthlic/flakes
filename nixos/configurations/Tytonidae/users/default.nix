@@ -1,6 +1,7 @@
 { lib, pkgs, ... }:
 {
   users.users.david = {
+    initialHashedPassword = "***REMOVED***";
     isNormalUser = true;
     description = "david";
     extraGroups = [
