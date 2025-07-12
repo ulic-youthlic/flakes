@@ -1,4 +1,5 @@
-{pkgs, ...}: {
+{ pkgs, ... }:
+{
   users.users.alice = {
     initialHashedPassword = "***REMOVED***";
     isNormalUser = true;
