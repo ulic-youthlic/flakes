@@ -2,7 +2,8 @@
   lib,
   pkgs,
   ...
-}: {
+}:
+{
   users.users.david = {
     initialHashedPassword = "***REMOVED***";
     isNormalUser = true;
