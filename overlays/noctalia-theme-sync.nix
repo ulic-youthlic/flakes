@@ -1,13 +1,13 @@
 {
-  den.overlays.noctalia-gtk-theme-sync =
+  den.overlays.noctalia-theme-sync =
     {
       final,
       prev,
       buildBashTool,
     }:
     {
-      noctalia-gtk-theme-sync = buildBashTool {
-        pname = "noctalia-gtk-theme-sync";
+      noctalia-theme-sync = buildBashTool {
+        pname = "noctalia-theme-sync";
         # Resolve through `final`, not `prev`: overlays compose in name order, so
         # `xsettings-theme` (later alphabetically) is not in `prev` here. Also,
         # hyphenated names cannot come from `with prev;`.
@@ -15,9 +15,12 @@
           final.dconf
           final.noctalia
           final.xsettings-theme
+          # plasma-apply-colorscheme. Only on the hook's PATH, so none of
+          # plasma-workspace's kded modules or D-Bus services enter the profile.
+          final.kdePackages.plasma-workspace
         ];
         meta = {
-          description = "Keep GTK theme name and color-scheme in step with the Noctalia theme mode";
+          description = "Keep GTK and Qt light/dark themes in step with the Noctalia theme mode";
           platforms = prev.lib.platforms.linux;
         };
       };

@@ -11,7 +11,7 @@
       }:
       let
         # Script body lives in ./scripts, packaged by the bash overlay.
-        gtkThemeSync = pkgs.noctalia-gtk-theme-sync;
+        themeSync = pkgs.noctalia-theme-sync;
       in
       {
         # Keyed so a second import into the same home is deduplicated.
@@ -31,8 +31,8 @@
             wallpaper.directory = "${config.home.homeDirectory}/pic/wallpapers";
 
             hooks = {
-              theme_mode_changed = "${lib.getExe gtkThemeSync}";
-              started = "${lib.getExe gtkThemeSync}";
+              theme_mode_changed = "${lib.getExe themeSync}";
+              started = "${lib.getExe themeSync}";
             };
           };
         };

@@ -8,6 +8,7 @@
       evince
       swayimg
       seahorse
+      theme-qt
     ];
     nixos =
       {
