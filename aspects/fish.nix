@@ -51,12 +51,8 @@
               end
               if test -d ~/.guix-profile
                 set -gx GUIX_PROFILE ~/.guix-profile
-                if test -f $GUIX_PROFILE/etc/profile
-                  fenv source $GUIX_PROFILE/etc/profile
-                end
-                if test -d $GUIX_PROFILE/lib/locale
-                  set -gx GUIX_LOCPATH $GUIX_PROFILE/lib/locale
-                end
+                fenv source $GUIX_PROFILE/etc/profile
+                set -gx GUIX_LOCPATH $GUIX_PROFILE/lib/locale
               end
             '';
         };
