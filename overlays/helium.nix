@@ -8,6 +8,8 @@
         vulkan-loader
         libGL
         addDriverRunpath
+        gtk3
+        gdk-pixbuf
         ;
     in
     {
@@ -27,6 +29,8 @@
                   lib.makeLibraryPath [
                     libGL
                     vulkan-loader
+                    gtk3
+                    gdk-pixbuf
                   ]
                 } \
                 --prefix LD_LIBRARY_PATH : ${addDriverRunpath.driverLink}/lib \
