@@ -240,16 +240,6 @@
                   action = "route";
                   outbound = "limited-out";
                 }
-                {
-                  domain_suffix = "caaa.tech";
-                  action = "route";
-                  outbound = "direct-out";
-                }
-                {
-                  domain_keyword = "factorio";
-                  action = "route";
-                  outbound = "direct-out";
-                }
               ];
               final = "proxy-out"; # tag of default outbound
               auto_detect_interface = true;
