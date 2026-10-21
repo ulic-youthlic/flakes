@@ -1,3 +1,3 @@
 { inputs, ... }: {
-  den.overlays.linux-cachyos = { final, prev }: inputs.nix-cachyos-kernel.overlays.pinned final prev;
+  den.overlays.linux-cachyos = { final, prev }: inputs.nix-cachyos-kernel.overlays.default final prev;
 }
