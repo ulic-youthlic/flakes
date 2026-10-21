@@ -32,15 +32,15 @@
   };
   readest = {
     pname = "readest";
-    version = "9e782d8a2168fcc18f228f132cf52863f372036e";
+    version = "3a6b38a33671b41d72d5a953eefc151275ba6603";
     src = fetchFromGitHub {
-      owner = "AndyScarlet233";
+      owner = "readest";
       repo = "readest";
-      rev = "9e782d8a2168fcc18f228f132cf52863f372036e";
+      rev = "3a6b38a33671b41d72d5a953eefc151275ba6603";
       fetchSubmodules = true;
-      sha256 = "sha256-L6uI9tq52u/FmNxI3rmOjA1SgX4wkgNtMcxTYfwum+A=";
+      sha256 = "sha256-3wX7tW5erFlsd1h/Q5wSFZcM0nL30GJuQ1thaZPqCbE=";
     };
-    date = "2026-09-24";
+    date = "2026-10-21";
   };
   wshowkeys-mao = {
     pname = "wshowkeys-mao";

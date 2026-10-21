@@ -36,11 +36,11 @@
                 preStart = ''
                   cp -r --no-preserve=mode ${cfg.package}/. "$RUNTIME_DIRECTORY/"
                   mkdir -p "$CACHE_DIRECTORY/next"
-                  ln -sfn "$CACHE_DIRECTORY/next" "$RUNTIME_DIRECTORY/apps/readest-app/.next/cache"
+                  ln -sfn "$CACHE_DIRECTORY/next" "$RUNTIME_DIRECTORY/.next/cache"
                 '';
                 serviceConfig = {
                   ExecStart = ''
-                    ${lib.getExe cfg.nodePackage} /run/readest/apps/readest-app/server.js
+                    ${lib.getExe cfg.nodePackage} /run/readest/server.js
                   '';
                   WorkingDirectory = "/run/readest";
                   RuntimeDirectory = "readest";
