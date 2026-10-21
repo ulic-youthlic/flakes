@@ -16,6 +16,18 @@
       owner = "gepbird";
       repo = "nixpkgs-patcher";
     };
+    nixpkgs-patch-fix-v4l2loopback = {
+      url = "https://github.com/NixOS/nixpkgs/pull/575861.patch";
+      flake = false;
+    };
+    nixpkgs-patch-fix-openrazer-cert = {
+      url = "https://github.com/NixOS/nixpkgs/pull/576293.patch";
+      flake = false;
+    };
+    nixpkgs-patch-fix-ddcci-cert = {
+      url = "https://github.com/NixOS/nixpkgs/pull/576387.patch";
+      flake = false;
+    };
     nixpkgs-multiverse = {
       type = "github";
       owner = "fzakaria";
