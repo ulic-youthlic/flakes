@@ -28,6 +28,10 @@
       url = "https://github.com/NixOS/nixpkgs/pull/576387.patch";
       flake = false;
     };
+    nixpkgs-patch-bump-factorio = {
+      url = "https://github.com/NixOS/nixpkgs/pull/576679.patch";
+      flake = false;
+    };
     nixpkgs-multiverse = {
       type = "github";
       owner = "fzakaria";

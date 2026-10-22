@@ -552,6 +552,18 @@
         "type": "github"
       }
     },
+    "nixpkgs-patch-bump-factorio": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-pJ2Yj8+VbO6+mGfObTCshhNwvvpnX/lOoBAGbSIfNpw=",
+        "type": "file",
+        "url": "https://github.com/NixOS/nixpkgs/pull/576679.patch"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://github.com/NixOS/nixpkgs/pull/576679.patch"
+      }
+    },
     "nixpkgs-patch-fix-ddcci-cert": {
       "flake": false,
       "locked": {
@@ -700,6 +712,7 @@
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-multiverse": "nixpkgs-multiverse",
+        "nixpkgs-patch-bump-factorio": "nixpkgs-patch-bump-factorio",
         "nixpkgs-patch-fix-ddcci-cert": "nixpkgs-patch-fix-ddcci-cert",
         "nixpkgs-patch-fix-openrazer-cert": "nixpkgs-patch-fix-openrazer-cert",
         "nixpkgs-patch-fix-v4l2loopback": "nixpkgs-patch-fix-v4l2loopback",
