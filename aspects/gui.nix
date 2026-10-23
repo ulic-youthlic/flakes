@@ -57,6 +57,7 @@
               noto-fonts
               nerd-fonts.symbols-only
               iosevka-serif_fixed
+              jigmo
             ];
             fontconfig = {
               localConf =
@@ -73,10 +74,16 @@
                   "Libertinus Serif"
                   "Source Han Serif SC"
                   "Noto Serif CJK SC"
+                  "Jigmo"
+                  "Jigmo2"
+                  "Jigmo3"
                 ];
                 sansSerif = [
                   "Source Han Sans SC"
                   "Noto Sans CJK SC"
+                  "Jigmo"
+                  "Jigmo2"
+                  "Jigmo3"
                 ];
                 monospace = [
                   "MonoLisa"
