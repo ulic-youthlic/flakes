@@ -48,7 +48,7 @@
                     ];
                   };
                   snapshot = {
-                    auto-track = "true";
+                    auto-track = "all()";
                     max-new-file-size = 0;
                   };
                   fsmonitor = {
