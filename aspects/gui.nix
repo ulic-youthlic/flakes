@@ -46,8 +46,6 @@
           fonts = {
             enableDefaultPackages = false;
             packages = with pkgs; [
-              maple-mono.NF-CN
-              noto-fonts-emoji-blob-bin
               source-han-serif
               source-han-sans
               libertinus
@@ -58,6 +56,7 @@
               nerd-fonts.symbols-only
               iosevka-serif_fixed
               jigmo
+              plangothic
             ];
             fontconfig = {
               localConf =
@@ -81,14 +80,14 @@
                 sansSerif = [
                   "Source Han Sans SC"
                   "Noto Sans CJK SC"
-                  "Jigmo"
-                  "Jigmo2"
-                  "Jigmo3"
+                  "Plangothic P1"
+                  "Plangothic P2"
+                  "Noto Sans Symbols"
                 ];
                 monospace = [
                   "MonoLisa"
-                  "Maple Mono NF CN"
                   "Noto Sans Mono SC"
+                  "Symbols Nerd Font Mono"
                 ];
                 emoji = [
                   "Noto Color Emoji"

@@ -16,6 +16,10 @@
       owner = "gepbird";
       repo = "nixpkgs-patcher";
     };
+    nixpkgs-patch-init-plangothic = {
+      url = "https://github.com/NixOS/nixpkgs/pull/554912.patch";
+      flake = false;
+    };
     nixpkgs-patch-fix-v4l2loopback = {
       url = "https://github.com/NixOS/nixpkgs/pull/575861.patch";
       flake = false;

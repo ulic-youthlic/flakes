@@ -600,6 +600,18 @@
         "url": "https://github.com/NixOS/nixpkgs/pull/575861.patch"
       }
     },
+    "nixpkgs-patch-init-plangothic": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-cbBA8GTM4ilqG+K7cTsQ9jLF/vL27dpbGKDjvITKH7Y=",
+        "type": "file",
+        "url": "https://github.com/NixOS/nixpkgs/pull/554912.patch"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://github.com/NixOS/nixpkgs/pull/554912.patch"
+      }
+    },
     "nixpkgs-patcher": {
       "locked": {
         "lastModified": 1789143781,
@@ -716,6 +728,7 @@
         "nixpkgs-patch-fix-ddcci-cert": "nixpkgs-patch-fix-ddcci-cert",
         "nixpkgs-patch-fix-openrazer-cert": "nixpkgs-patch-fix-openrazer-cert",
         "nixpkgs-patch-fix-v4l2loopback": "nixpkgs-patch-fix-v4l2loopback",
+        "nixpkgs-patch-init-plangothic": "nixpkgs-patch-init-plangothic",
         "nixpkgs-patcher": "nixpkgs-patcher",
         "noctalia": "noctalia",
         "nur": "nur",
