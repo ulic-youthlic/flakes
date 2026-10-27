@@ -80,18 +80,32 @@
                 sansSerif = [
                   "Source Han Sans SC"
                   "Noto Sans CJK SC"
-                  "Plangothic P1"
-                  "Plangothic P2"
                   "Noto Sans Symbols"
                 ];
                 monospace = [
                   "MonoLisa"
-                  "Noto Sans Mono SC"
+                  "Noto Sans Mono CJK SC"
                   "Symbols Nerd Font Mono"
                 ];
                 emoji = [
                   "Noto Color Emoji"
                 ];
+              };
+              aliases = {
+                # GTK asks for Adwaita Sans, which isn't installed and falls back to system-ui.
+                # Strong, because the stock *UI fonts win on genericfamily otherwise.
+                system-ui = {
+                  binding = "strong";
+                  prefer = config.fonts.fontconfig.defaultFonts.sansSerif;
+                };
+                # Last resort only: Plangothic also carries stray Arabic and Tibetan glyphs.
+                sans-serif = {
+                  binding = "weak";
+                  default = [
+                    "Plangothic P1"
+                    "Plangothic P2"
+                  ];
+                };
               };
             };
           };
