@@ -20,7 +20,7 @@
             "https://cache.nixos.org"
             "https://cache.nixos-cuda.org"
             "https://cache.flox.dev"
-            # "https://attic.xuyh0120.win/lantian"
+            "https://cache.lantian.pub/lantian"
             "https://nix-community.cachix.org"
           ];
           trusted-users = [
@@ -30,7 +30,7 @@
           trusted-public-keys = [
             "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
             "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
-            # "lantian:EeAUQ+W+6r7EtwnmYjeVwx5kOGEBpjlBfPlzGlTNvHc="
+            "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
             "flox-cache-public-1:7F4OyH7ZCnFhcze3fJdfyXYLQw/aV7GEed86nQ7IsOs="
           ];
           auto-optimise-store = lib.mkDefault true;

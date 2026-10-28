@@ -46,7 +46,6 @@
       systemd-boot.enable = lib.mkForce false;
       efi.canTouchEfiVariables = true;
     };
-    initrd.systemd.enable = true;
   };
 
 }

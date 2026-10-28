@@ -116,20 +116,28 @@
                 "Home Manager Options" = {
                   urls = [
                     {
-                      template = "https://home-manager-options.extranix.com";
+                      template = "https://search.nixos.org/options";
                       params = [
                         {
                           name = "query";
                           value = "{searchTerms}";
                         }
                         {
-                          name = "release";
-                          value = "master";
+                          name = "channel";
+                          value = "unstable";
+                        }
+                        {
+                          name = "source";
+                          value = "home_manager";
+                        }
+                        {
+                          name = "type";
+                          value = "options";
                         }
                       ];
                     }
                   ];
-                  definedAliases = [ "@hm" ];
+                  definedAliases = [ "@nh" ];
                 };
                 "Nix Flakes" = {
                   urls = [

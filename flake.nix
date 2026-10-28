@@ -20,20 +20,8 @@
       url = "https://github.com/NixOS/nixpkgs/pull/554912.patch";
       flake = false;
     };
-    nixpkgs-patch-fix-v4l2loopback = {
-      url = "https://github.com/NixOS/nixpkgs/pull/575861.patch";
-      flake = false;
-    };
-    nixpkgs-patch-fix-openrazer-cert = {
-      url = "https://github.com/NixOS/nixpkgs/pull/576293.patch";
-      flake = false;
-    };
-    nixpkgs-patch-fix-ddcci-cert = {
-      url = "https://github.com/NixOS/nixpkgs/pull/576387.patch";
-      flake = false;
-    };
-    nixpkgs-patch-bump-factorio = {
-      url = "https://github.com/NixOS/nixpkgs/pull/576679.patch";
+    nixpkgs-patch-bump-ghostty = {
+      url = "https://github.com/NixOS/nixpkgs/pull/579717.patch";
       flake = false;
     };
     nixpkgs-multiverse = {
