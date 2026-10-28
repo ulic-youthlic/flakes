@@ -7,6 +7,10 @@
         pkgs,
         ...
       }:
+      let
+        # Zen's content sandbox can't read /run/fonts but allows the same files through /nix/store.
+        privateFonts = pkgs.runCommandLocal "private-fonts" { } "ln -s /run/fonts $out";
+      in
       {
         config = {
           assertions = [
@@ -65,7 +69,7 @@
                   <?xml version="1.0"?>
                   <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
                   <fontconfig>
-                  <dir>/run/fonts</dir>
+                  <dir>${privateFonts}</dir>
                   </fontconfig>
                 '';
               defaultFonts = {
@@ -92,13 +96,13 @@
                 ];
               };
               aliases = {
-                # GTK asks for Adwaita Sans, which isn't installed and falls back to system-ui.
-                # Strong, because the stock *UI fonts win on genericfamily otherwise.
+                # GTK's default font, Adwaita Sans, isn't installed and falls back to system-ui.
                 system-ui = {
+                  # With a weaker binding, Noto Sans Arabic UI still wins for Cantarell and Segoe UI.
                   binding = "strong";
                   prefer = config.fonts.fontconfig.defaultFonts.sansSerif;
                 };
-                # Last resort only: Plangothic also carries stray Arabic and Tibetan glyphs.
+                # A last resort, because Plangothic's stray Arabic and Tibetan glyphs would override Noto's.
                 sans-serif = {
                   binding = "weak";
                   default = [
@@ -118,10 +122,6 @@
             alsa.support32Bit = true;
             pulse.enable = true;
             jack.enable = true;
-
-            # use the example session manager (no others are packaged yet so this is enabled by default,
-            # no need to redefine it in your config for now)
-            #media-session.enable = true;
           };
         };
       };
