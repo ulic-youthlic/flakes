@@ -102,8 +102,8 @@ in
             };
             settings = lib.recursiveUpdate settings {
               web = {
-                bannerUrl = "https://radicle.${host.caddy.baseDomain}/images/youthlic-seed-header.png";
-                avatarUrl = "https://radicle.${host.caddy.baseDomain}/images/youthlic-seed-avatar.jpg";
+                bannerUrl = "https://radicle.${host.caddy.baseDomain}/images/youthlic-seed-header.avif";
+                avatarUrl = "https://radicle.${host.caddy.baseDomain}/images/youthlic-seed-avatar.avif";
                 description = "Private Seed Server.";
                 pinned.repositories = [
                   "rad:z3gqcJUoA1n9HaHKufZs5FCSGazv5"

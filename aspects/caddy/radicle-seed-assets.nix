@@ -6,7 +6,7 @@
       { host, ... }:
       {
         services.caddy.virtualHosts."radicle.${host.caddy.baseDomain}".extraConfig = ''
-          @radicleSeedAssets path /images/youthlic-seed-header.png /images/youthlic-seed-avatar.jpg
+          @radicleSeedAssets path /images/youthlic-seed-header.avif /images/youthlic-seed-avatar.avif
           handle @radicleSeedAssets {
             root * ${../../assets/radicle-seed}
             file_server
