@@ -564,6 +564,18 @@
         "url": "https://github.com/NixOS/nixpkgs/pull/579717.patch"
       }
     },
+    "nixpkgs-patch-fix-wechat": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-k/M+tPGnhLs/VOYbDCdyfxoBuxSV0CCGZvihEmkcFTQ=",
+        "type": "file",
+        "url": "https://github.com/NixOS/nixpkgs/pull/560225.patch"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://github.com/NixOS/nixpkgs/pull/560225.patch"
+      }
+    },
     "nixpkgs-patch-init-plangothic": {
       "flake": false,
       "locked": {
@@ -689,6 +701,7 @@
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-multiverse": "nixpkgs-multiverse",
         "nixpkgs-patch-bump-ghostty": "nixpkgs-patch-bump-ghostty",
+        "nixpkgs-patch-fix-wechat": "nixpkgs-patch-fix-wechat",
         "nixpkgs-patch-init-plangothic": "nixpkgs-patch-init-plangothic",
         "nixpkgs-patcher": "nixpkgs-patcher",
         "noctalia": "noctalia",

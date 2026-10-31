@@ -24,6 +24,10 @@
       url = "https://github.com/NixOS/nixpkgs/pull/579717.patch";
       flake = false;
     };
+    nixpkgs-patch-fix-wechat = {
+      url = "https://github.com/NixOS/nixpkgs/pull/560225.patch";
+      flake = false;
+    };
     nixpkgs-multiverse = {
       type = "github";
       owner = "fzakaria";
