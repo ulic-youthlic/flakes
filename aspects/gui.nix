@@ -53,6 +53,8 @@
               source-han-serif
               source-han-sans
               libertinus
+              stix-two
+              iosevka-bin
               noto-fonts-color-emoji
               noto-fonts-cjk-sans-static
               noto-fonts-cjk-serif-static
