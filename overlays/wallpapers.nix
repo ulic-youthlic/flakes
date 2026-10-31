@@ -10,7 +10,7 @@
           ''
             mkdir -p $out
 
-            cp ${./../assets/wallpaper/01.avif} $out/01.avif
+            cp ${./../assets/wallpaper/01.png} $out/01.png
           '';
     };
 }
