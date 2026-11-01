@@ -111,6 +111,7 @@
       fish
       fastfetch
       fzf
+      less
       starship
       yazi
       zoxide
