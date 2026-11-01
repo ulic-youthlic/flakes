@@ -16,21 +16,27 @@
               git = {
                 enable = true;
                 settings = {
-                  alias.patch = "push rad HEAD:refs/patches";
+                  alias = {
+                    patch = "push rad HEAD:refs/patches";
+                    dlog = "-c diff.external=difft log -p --ext-diff";
+                    dshow = "-c diff.external=difft show --ext-diff";
+                  };
                   user = {
                     inherit (identity) name;
                     email = identity.email.address;
                   };
+                  difftool.prompt = false;
+                  pager.difftool = true;
                 };
                 lfs.enable = true;
               };
-              delta = {
+              difftastic = {
                 enable = true;
-                options = {
-                  line-number = true;
-                  hyperlinks = true;
-                  side-by-side = true;
+                git = {
+                  enable = true;
+                  mode = "difftool";
                 };
+                jujutsu.enable = true;
               };
             };
           }
