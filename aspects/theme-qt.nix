@@ -11,18 +11,17 @@
     {
       qt.enable = true;
 
-      # Not qt.platformTheme = "kde": that also installs systemsettings, and leaves
-      # out the Qt 5 plugin, which nixpkgs keeps in plasma-integration's `qt5`
-      # output.
+      # Not qt.platformTheme = "kde": that also installs systemsettings.
+      #
+      # Qt 6 only: no installed app links the system's Qt 5. WeChat links Qt
+      # 5.15 statically, and static Qt never loads plugins.
       environment.variables.QT_QPA_PLATFORMTHEME = "kde";
 
       environment.systemPackages = with pkgs.kdePackages; [
         plasma-integration
-        plasma-integration.qt5
         # Widget style (the platform theme's default) plus the BreezeLight and
         # BreezeDark color schemes.
         breeze
-        breeze.qt5
       ];
 
       # plasma-apply-colorscheme only offers schemes it finds here.
