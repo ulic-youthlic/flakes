@@ -7,8 +7,8 @@
       full_color = true;
       animation_frame_delay = 5;
       animation_timeout_sec = 0;
-      # Ly's compiled-in default is "ly-session.log" (relative to $HOME),
-      # unlike the ".local/state/ly-session.log" in its sample config.ini.
+      # Ly's compiled-in default is ~/ly-session.log, whatever its sample
+      # config.ini says.
       session_log = ".local/state/ly-session.log";
     };
   };

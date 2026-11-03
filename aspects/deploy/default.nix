@@ -1,6 +1,6 @@
 {
-  # Account deploy-rs logs in as; core/deploy.nix includes it on hosts
-  # with deploy.enable.
+  # The account deploy-rs logs in as. Rename it together with sshUser in
+  # core/deploy.nix.
   den.aspects.deploy.nixos.users.users.deploy = {
     isNormalUser = true;
     hashedPassword = "***REMOVED***";

@@ -63,7 +63,7 @@ in
                 };
               };
             };
-            # URI handlers use the user's explicit browser choice; avoid upstream autodetection.
+            # Only a browser the user names handles web+rad links.
             uri = lib.recursiveUpdate { web-rad.browser = null; } (cfg.uri or { });
           };
           services.radicle.node = {

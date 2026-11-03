@@ -36,8 +36,8 @@
                 })
               ];
               waylandFrontend = true;
-              # rime deploy need use user config dir
-              # ignoreUserConfig = false;
+              # ignoreUserConfig must stay off, because rime deploys into the
+              # user config dir.
               settings = {
                 addons = {
                   classicui.globalSection = {

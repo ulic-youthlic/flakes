@@ -1,7 +1,6 @@
-//! The `_XSETTINGS_SETTINGS` property: its wire format, and the types that
-//! read and write it.
+//! Reads and writes the `_XSETTINGS_SETTINGS` property.
 //!
-//! The blob is a 12-byte header followed by a count of entries:
+//! The blob is a 12-byte header followed by `count` entries:
 //!
 //! ```text
 //!  0      1            4              8                12
@@ -13,33 +12,25 @@
 //!    1 = MSBFirst                        that follow
 //! ```
 //!
-//! Every integer — the serial, the count, and each length and value in the
-//! entries — is written in the byte order that leading byte selects, so
-//! [`ByteOrder`] is read from offset 0 and governs the rest of the parse. See
-//! [`Entry`] and [`Value`] for the per-entry layout.
+//! Every integer in the blob, including those inside entries, uses the byte
+//! order that the first byte selects.
 
 use crate::error::{Error, Result};
 
-/// The kind of a value, as it appears in the first byte of an entry.
+/// The kind byte that starts an entry.
 ///
-/// Only the kinds this helper round-trips are listed. XSETTINGS also defines a
-/// COLOR kind (2), which is refused at parse time rather than modelled: writing
-/// one we cannot decode would corrupt the blob for every client reading it.
-///
-/// `repr(u8)`, so the discriminant *is* the wire byte.
+/// Parsing refuses the COLOR kind (2), because this type can't write it back
+/// intact.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
 enum Kind {
-    /// A signed 32-bit integer.
     Integer = 0,
-    /// A UTF-8 string.
     Text = 1,
 }
 
 impl TryFrom<u8> for Kind {
     type Error = Error;
 
-    /// Everything outside the supported set is a blob we should not touch.
     fn try_from(byte: u8) -> Result<Self> {
         match byte {
             0 => Ok(Self::Integer),
@@ -55,11 +46,6 @@ impl From<Kind> for u8 {
     }
 }
 
-/// The byte order the integers of a blob are written in: header byte 0 is 0 for
-/// little-endian, 1 for big-endian.
-///
-/// Held as a value rather than the raw `bool` this used to thread through as
-/// `le`, so the decode and encode sides read as a matched pair.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum ByteOrder {
     Little,
@@ -113,11 +99,8 @@ fn pad4(len: usize) -> usize {
     len.next_multiple_of(4) - len
 }
 
-/// A front-to-back cursor over a property blob.
-///
-/// Every read consumes the bytes it returns, so the position is whatever is
-/// left of the slice: there is no offset to keep in step with the reads by
-/// hand, and reading past the end is an error rather than a panic.
+/// A front-to-back cursor over a property blob. Reading past the end is an
+/// error.
 struct Reader<'a> {
     rest: &'a [u8],
 }
@@ -127,7 +110,6 @@ impl<'a> Reader<'a> {
         Self { rest: blob }
     }
 
-    /// Consume `len` bytes.
     fn take(&mut self, len: usize) -> Result<&'a [u8]> {
         let rest: &'a [u8] = self.rest;
         let (head, tail) = rest.split_at_checked(len).ok_or(Error::MalformedProperty)?;
@@ -135,7 +117,6 @@ impl<'a> Reader<'a> {
         Ok(head)
     }
 
-    /// Consume `N` bytes as a fixed-size array.
     fn array<const N: usize>(&mut self) -> Result<[u8; N]> {
         let rest: &'a [u8] = self.rest;
         let (head, tail) = rest
@@ -157,18 +138,14 @@ impl<'a> Reader<'a> {
         Ok(order.decode_u32(self.array()?))
     }
 
-    /// Consume `len` bytes and drop them — the padding to the next four-byte
-    /// boundary.
     fn skip(&mut self, len: usize) -> Result<()> {
         self.take(len).map(drop)
     }
 
     /// Consume a UTF-8 string of `len` bytes plus the padding after it.
     ///
-    /// Names and text values are borrowed verbatim from other clients, so this
-    /// rejects anything that is not UTF-8 rather than replacing the bad bytes:
-    /// a replacement character would change the length the string is written
-    /// back out with, shifting every entry that follows it.
+    /// Fails on invalid UTF-8, because a lossy decode would write other
+    /// clients' settings back altered.
     fn text(&mut self, len: usize) -> Result<String> {
         let bytes = self.take(len)?;
         self.skip(pad4(len))?;
@@ -178,9 +155,7 @@ impl<'a> Reader<'a> {
     }
 }
 
-/// One key of the property: a name and the value under it.
-///
-/// One entry, as it sits in the blob:
+/// One setting, laid out in the blob as:
 ///
 /// ```text
 ///  0        1        2         4                4+n      +4         +8
@@ -191,10 +166,6 @@ impl<'a> Reader<'a> {
 ///                                                          (per-entry
 ///                                                           change serial)
 /// ```
-///
-/// `kind` is the leading byte of the value's own layout (see [`Value`]), and
-/// `n` is a `u16` — so a name is capped at 65535 bytes. Both the name and the
-/// value are padded so the next field starts on a 4-byte boundary.
 #[derive(Debug)]
 struct Entry {
     name: String,
@@ -202,8 +173,6 @@ struct Entry {
 }
 
 impl Entry {
-    /// Consume one entry: `[kind, unused][u16 name length][name][padding]
-    /// [change serial][value]`.
     fn read(reader: &mut Reader<'_>, order: ByteOrder) -> Result<Self> {
         let kind = Kind::try_from(reader.u8()?)?;
         reader.skip(1)?; // unused
@@ -211,8 +180,9 @@ impl Entry {
         let name_len = reader.u16(order)? as usize;
         let name = reader.text(name_len)?;
 
-        // Per-entry change serial. GTK ignores it, and everything we write out
-        // carries the blob's serial, so there is nothing to keep here.
+        // The entry's change serial is dropped, because `write` stamps every
+        // entry with the blob's new serial. Qt applies a value only when its
+        // entry serial increases.
         reader.u32(order)?;
 
         Ok(Self {
@@ -221,7 +191,6 @@ impl Entry {
         })
     }
 
-    /// Append this entry to `out`.
     fn write(&self, out: &mut Vec<u8>, order: ByteOrder, serial: u32) {
         out.push(self.value.kind().into());
         out.push(0); // unused
@@ -241,34 +210,21 @@ impl Entry {
     }
 }
 
-/// The value under a key.
-///
-/// The payload following [`Entry`]'s header, chosen by the entry's `kind`
-/// byte. The two variants are laid out differently on the wire — one is a
-/// fixed 4 bytes, the other is length-prefixed and padded:
+/// The payload after an entry's serial, laid out by the entry's kind:
 ///
 /// ```text
-/// kind 0 — Integer
+/// Integer (kind 0)
 /// +------------------+
 /// |      i32  (4)    |          raw 32-bit value, no padding
 /// +------------------+
 ///
-/// kind 1 — Text
+/// Text (kind 1)
 ///  0              4                4+m      +4
 /// +---------------+================+--------+
 /// |   m  (u32)    |  utf8 (m bytes)| padding|
 /// +---------------+================+--------+
 ///   length prefix                   pad4(m)
 /// ```
-///
-/// `Integer` carries a signed `i32` written as four raw bytes, so a negative
-/// value is the two's-complement pattern rather than a sign-and-magnitude one.
-/// `Text` is a `u32` length — unlike `Entry`'s `u16` name length — followed by
-/// the bytes and the same 4-byte alignment.
-///
-/// `kind` itself belongs to the entry, not here: it is the first byte of
-/// `Entry`'s header, which is why `read` takes it as an argument rather than
-/// reading it off this type.
 #[derive(Debug)]
 pub(crate) enum Value {
     Integer(i32),
@@ -276,10 +232,6 @@ pub(crate) enum Value {
 }
 
 impl Value {
-    /// Read the payload for an already-decoded `kind`.
-    ///
-    /// The match is exhaustive on purpose: a kind added to `Kind` fails to
-    /// compile here rather than falling into a `_` arm.
     fn read(reader: &mut Reader<'_>, order: ByteOrder, kind: Kind) -> Result<Self> {
         match kind {
             Kind::Integer => Ok(Self::Integer(reader.u32(order)? as i32)),
@@ -290,7 +242,6 @@ impl Value {
         }
     }
 
-    /// The kind byte this value goes out with.
     fn kind(&self) -> Kind {
         match self {
             Self::Integer(_) => Kind::Integer,
@@ -305,12 +256,6 @@ impl From<&str> for Value {
     }
 }
 
-/// The `_XSETTINGS_SETTINGS` property, whole.
-///
-/// Clients retheme when the serial moves, and they drop any setting missing
-/// from the blob, so this type round-trips everything it did not set itself.
-/// The layout is described in the [module docs](self), and the serial is
-/// bumped on every write; clients treat a change as "re-read me".
 #[derive(Debug)]
 pub(crate) struct XSettings {
     order: ByteOrder,
@@ -319,8 +264,6 @@ pub(crate) struct XSettings {
 }
 
 impl XSettings {
-    /// The property of an owner that has not published one yet: serial 1, so
-    /// the first write is serial 2.
     pub(crate) fn empty() -> Self {
         Self {
             order: ByteOrder::Little,
@@ -329,7 +272,8 @@ impl XSettings {
         }
     }
 
-    /// Parse a blob, leaving it be if anything in it is malformed.
+    /// Fails if the blob is malformed or holds a kind this type can't write
+    /// back.
     pub(crate) fn parse(blob: &[u8]) -> Result<Self> {
         let mut reader = Reader::new(blob);
         let order = ByteOrder::from_flag(reader.u8()?);
@@ -348,7 +292,6 @@ impl XSettings {
         })
     }
 
-    /// Render back into a property blob.
     pub(crate) fn blob(&self) -> Vec<u8> {
         let mut out = Vec::new();
         out.push(self.order.flag());
@@ -362,15 +305,11 @@ impl XSettings {
         out
     }
 
-    /// How many entries the property holds, for the summary line.
     pub(crate) fn len(&self) -> usize {
         self.entries.len()
     }
 
     /// Replace `name` where it stands, or append it if it is new.
-    ///
-    /// Replacing in place leaves the blob in the order its owner published,
-    /// rather than reshuffling it with our keys at the end.
     pub(crate) fn set(&mut self, name: &str, value: impl Into<Value>) {
         let value = value.into();
         match self.entries.iter_mut().find(|entry| entry.name == name) {
@@ -382,7 +321,7 @@ impl XSettings {
         }
     }
 
-    /// Advance the serial. Clients act on a change, so never write 0.
+    /// Advance the serial, skipping 0 on wraparound.
     pub(crate) fn bump(&mut self) -> u32 {
         self.serial = self.serial.wrapping_add(1).max(1);
         self.serial

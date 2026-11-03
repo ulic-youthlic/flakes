@@ -1,6 +1,3 @@
-# Rust workspace root, mirroring the Go side: go.mod + gomod2nix.toml at the
-# repo root, with sources under go-modules/<name>/. Here the lock is Cargo.lock
-# and the sources live under crates/<name>/.
 [workspace]
 resolver = "3"
 members = ["crates/*"]

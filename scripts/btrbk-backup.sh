@@ -1,9 +1,9 @@
 # shellcheck shell=bash
-# Body only: buildBashTool wraps this with a shebang, `set -euo pipefail` and a
-# PATH built from the overlay's runtimeInputs.
+# buildBashTool adds the shebang and `set -euo pipefail`. Add new commands to
+# the overlay's runtimeInputs.
 #
-# The @...@ tokens are substituted at build time from the calling host, which
-# owns the partition label, mapper name and mount point.
+# The @...@ tokens are substituted at build time with the host's backup disk
+# settings.
 
 if [ "$(id -u)" -ne 0 ]; then
   echo "run as root: sudo btrbk-backup [--scrub]" >&2

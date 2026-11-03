@@ -8,7 +8,7 @@ let
   backupMountPoint = "/mnt/backup";
 in
 {
-  # Top-level (subvolid=5) view of the pool, needed by btrbk to reach @root/@home/@snapshots.
+  # btrbk reaches @root, @home and @snapshots through the pool's top level.
   fileSystems."/mnt/btr_pool" = {
     device = "/dev/mapper/crypto2";
     fsType = "btrfs";
@@ -21,12 +21,12 @@ in
     ];
   };
 
-  # /tmp is the @tmp subvolume (see ./_disk-config.nix): big nix builds don't eat RAM,
-  # and it is emptied on every boot like a tmpfs would be.
+  # /tmp is a disk subvolume so big builds don't fill RAM, and this empties it
+  # like a tmpfs.
   boot.tmp.cleanOnBoot = true;
 
-  # Compressed RAM cache in front of the encrypted swap partition. Keeps hibernation working,
-  # unlike zram. Pinned here so it does not depend on the kernel's defaults.
+  # zswap instead of zram, because hibernation needs the swap partition. Every
+  # parameter is set so the kernel's defaults don't matter.
   boot.kernelParams = [
     "zswap.enabled=1"
     "zswap.compressor=zstd"
@@ -34,16 +34,15 @@ in
     "zswap.shrinker_enabled=1"
   ];
 
-  # Data is `single`, so scrub can only detect (not repair) data corruption; the backup is the fix.
+  # Data is `single`, so scrub only detects corruption. Repair it from the backup.
   services.btrfs.autoScrub = {
     enable = true;
     interval = "monthly";
     fileSystems = [ "/" ];
   };
 
-  # No timer and no local snapshot history: `sudo btrbk-backup` snapshots @root/@home, sends them
-  # to the backup disk and keeps only the latest snapshot locally, as the parent for the next
-  # incremental send.
+  # Run by hand with `sudo btrbk-backup`. Only the latest snapshot stays local, as
+  # the parent for the next incremental send.
   services.btrbk.instances.btrbk = {
     onCalendar = null;
     settings = {

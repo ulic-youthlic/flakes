@@ -34,8 +34,8 @@
       repo = "nixpkgs-multiverse";
     };
 
-    # Keeps its own nixpkgs: overlays.pinned takes the kernels built
-    # against it, which is what the lantian cache serves.
+    # Keeps its own nixpkgs, because the lantian cache serves the kernels that
+    # overlays.pinned builds against it.
     nix-cachyos-kernel = {
       type = "github";
       owner = "xddxdd";

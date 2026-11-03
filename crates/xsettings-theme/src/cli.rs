@@ -1,5 +1,3 @@
-//! The command line: which theme keys to advertise and what to set them to.
-
 use palc::Parser;
 
 /// Write light/dark theme keys into the XSETTINGS property.
@@ -24,10 +22,7 @@ pub(crate) struct Cli {
 }
 
 impl Cli {
-    /// The keys this helper owns, each paired with the value to advertise.
-    ///
-    /// Any entry under one of these names is replaced; every other name in the
-    /// blob is left alone.
+    /// The XSETTINGS names this helper writes, with their values.
     pub(crate) fn keys(&self) -> [(&'static str, &str); 4] {
         [
             ("Net/ThemeName", &self.theme),
@@ -37,7 +32,6 @@ impl Cli {
         ]
     }
 
-    /// The theme name, for the one-line summary printed on success.
     pub(crate) fn theme(&self) -> &str {
         &self.theme
     }

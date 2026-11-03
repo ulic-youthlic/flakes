@@ -1,5 +1,4 @@
 {
-  # Let the video group change backlight and LED brightness.
   den.aspects.backlight.nixos =
     { lib, pkgs, ... }:
     {

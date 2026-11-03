@@ -8,7 +8,6 @@
       ...
     }:
     {
-      # The derivations the overlays add (or replace).
       packages = lib.filterAttrs (_: lib.isDerivation) (
         lib.intersectAttrs (config.flake.overlays.default pkgs pkgs) pkgs
       );

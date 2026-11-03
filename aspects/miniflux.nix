@@ -98,14 +98,11 @@
                   allowedTCPPorts = [ cfg.httpPort ];
                   allowedUDPPorts = [ cfg.httpPort ];
                 };
-                # The container has its own network namespace, so the host's
-                # /etc/resolv.conf is not reachable; resolved serves DNS.
+                # resolved serves DNS and refuses the host's resolv.conf.
                 useHostResolvConf = lib.mkForce false;
               };
 
-              # The container's interface, set up here rather than by
-              # networking.interfaces: nspawn renames the veth to eth0 before
-              # systemd starts.
+              # The container's veth is named eth0 before systemd starts.
               systemd.network.networks."10-eth0" = {
                 matchConfig.Name = "eth0";
                 address = [ "${containerAddress}/${toString prefixLength}" ];

@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  # Not used by any host; kept as the alternative to niri.
+  # Kept as an alternative to niri, though no host includes it.
   den.aspects.cosmic = {
     includes = [ den.aspects.gui ];
     nixos.services = {

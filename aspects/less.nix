@@ -1,9 +1,7 @@
 {
   den.aspects.less.homeManager = {
-    # Helix-style keys on top of less's defaults, which already cover j/k,
-    # C-d/C-u, C-f/C-b, /, ?, n/N and :q. `g` becomes a prefix like Helix's
-    # goto mode, and `h` replaces help, which stays on `H`. h/l/gh/gl only
-    # scroll chopped lines; toggle chopping by typing `-S` inside less.
+    # Helix-style keys. `g` becomes a prefix, and help stays on `H`. h/l/gh/gl
+    # scroll only chopped lines, so toggle chopping with `-S` inside less.
     programs.less = {
       enable = true;
       config = ''

@@ -45,10 +45,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   installPhase = ''
     runHook preInstall
 
-    # The standalone tree roots server.js at apps/readest-app; hoist the app to
-    # $out so the server sits at $out/server.js and the pnpm store at
-    # $out/node_modules. The app's own node_modules links climb past apps/ and
-    # would escape $out once it moves, so resolve those to the store first.
+    # Hoists apps/readest-app to $out, because the service runs $out/server.js.
+    # The app's relative links climb past apps/, so they are resolved first.
     cp -r apps/readest-app/.next/standalone/. $out/
     cp -r apps/readest-app/.next/static/. $out/apps/readest-app/.next/static/
     cp -r apps/readest-app/public/. $out/apps/readest-app/public/

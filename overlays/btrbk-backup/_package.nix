@@ -2,8 +2,7 @@
   pkgs,
   lib,
   buildBashTool,
-  # The three values live in host/Tytonidae/_filesystem.nix, which owns the
-  # partition layout; they are baked in here so the script reads as plain bash.
+  # Tytonidae overrides these with its own values.
   backupPartLabel ? "tytonidae-backup",
   backupMapperName ? "tytonidae-backup",
   backupMountPoint ? "/mnt/backup",

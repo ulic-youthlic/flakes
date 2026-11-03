@@ -21,17 +21,6 @@
       };
     };
     netdevs = {
-      #   "20-bond0" = {
-      #     netdevConfig = {
-      #       Kind = "bond";
-      #       Name = "bond0";
-      #     };
-      #     bondConfig = {
-      #       Mode = "balance-alb";
-      #       MIIMonitorSec = "1s";
-      #       PrimaryReselectPolicy = "better";
-      #     };
-      #   };
       "20-br0" = {
         netdevConfig = {
           Kind = "bridge";
@@ -42,9 +31,6 @@
     networks = {
       "20-br0" = {
         networkConfig = {
-          # Bond = "bond0";
-          # PrimarySlave = true;
-
           DHCP = "yes";
           IPv6AcceptRA = true;
 
@@ -66,45 +52,6 @@
           Bridge = "br0";
         };
       };
-      # "20-wlan0" = {
-      #   matchConfig = {
-      #     Name = "wlan0";
-      #   };
-
-      #   address = ["192.168.110.1/24"];
-      #   networkConfig = {
-      #     DHCPServer = "yes";
-      #     IPMasquerade = "yes";
-      #     IPv4Forwarding = "yes";
-      #   };
-      #   dhcpServerConfig = {
-      #     PoolOffset = 100;
-      #     PoolSize = 20;
-      #     EmitDNS = "yes";
-      #     DNS = "8.8.8.8";
-      #   };
-      # };
-      # "20-wlan0" = {
-      #   networkConfig = {
-      #     # Bond = "bond0";
-      #   };
-      #   matchConfig = {
-      #     Name = "wlan0";
-      #   };
-      # };
-
-      # "20-bond0" = {
-      #   networkConfig = {
-      #     DHCP = "yes";
-      #     IPv6AcceptRA = true;
-      #   };
-      #   linkConfig = {
-      #     RequiredForOnline = "routable";
-      #   };
-      #   matchConfig = {
-      #     Name = "bond0";
-      #   };
-      # };
     };
   };
 
@@ -119,7 +66,6 @@
           Enabled = true;
         };
         General = {
-          # EnableNetworkConfiguration = false;
           EnableNetworkConfiguration = true;
         };
         Settings = {

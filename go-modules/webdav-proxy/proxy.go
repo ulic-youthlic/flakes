@@ -58,7 +58,7 @@ func newProxy(cfg config, transport http.RoundTripper) (*webdavProxy, error) {
 		Rewrite:        p.rewrite,
 		ModifyResponse: p.modifyResponse,
 		ErrorHandler:   p.handleError,
-		// handleError answers every error; don't log URLs.
+		// handleError answers every error, and these logs would print URLs.
 		ErrorLog: log.New(io.Discard, "", 0),
 	}
 	return p, nil
@@ -68,7 +68,8 @@ func newTransport(responseHeaderTimeout time.Duration) *http.Transport {
 	t := http.DefaultTransport.(*http.Transport).Clone()
 	// Never send the browser's credentials through an environment proxy.
 	t.Proxy = nil
-	// Keep compressed bytes and their metadata together; the browser decodes them.
+	// Forward bodies as the upstream encoded them, so ETag and Content-Length
+	// still match. The browser decodes them.
 	t.DisableCompression = true
 	t.ResponseHeaderTimeout = responseHeaderTimeout
 	return t
@@ -151,8 +152,8 @@ func (p *webdavProxy) servePreflight(w http.ResponseWriter, r *http.Request) {
 }
 
 // rewriteDAVHeaders points the URLs in the Destination and If headers at the
-// upstream. Each header may appear only once: forwarding a repeated one would
-// let its unchecked copies through.
+// upstream. A repeated header is rejected, because only its first copy is
+// checked.
 func (p *webdavProxy) rewriteDAVHeaders(h http.Header) error {
 	for _, name := range []string{"Destination", "If"} {
 		if len(h.Values(name)) > 1 {
@@ -179,13 +180,12 @@ func (p *webdavProxy) rewriteDAVHeaders(h http.Header) error {
 // rewrite sends the request to the upstream with its path and query exactly as
 // received, and without the headers that describe the browser's context.
 func (p *webdavProxy) rewrite(r *httputil.ProxyRequest) {
-	// Set the URL fields directly; ProxyRequest.SetURL would join and
-	// re-encode the path.
+	// ProxyRequest.SetURL would join and re-encode the path.
 	r.Out.URL.Scheme = p.upstream.Scheme
 	r.Out.URL.Host = p.upstream.Host
 	r.Out.Host = p.upstream.Host
 	// ReverseProxy drops query parameters it can't parse before calling
-	// Rewrite; forward the query as the client sent it.
+	// Rewrite.
 	r.Out.URL.RawQuery = r.In.URL.RawQuery
 	for name := range r.Out.Header {
 		if browserContextHeader(name) {

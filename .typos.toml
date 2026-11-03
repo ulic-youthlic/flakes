@@ -12,9 +12,9 @@ check-filename = true
 check-file = true
 unicode = true
 extend-ignore-re = [
-  # Line ignore with trailling `(#|//|;;) spellchecker: disable-line`
+  # A trailing `# typochecker: disable-line` skips that line.
   "(?Rm)^.*(#|//|;;)\\s*typochecker: disable-line$",
-  # Line block with `(#|;;|//) spellchecker: (on|off)`
+  # `# typochecker: off` up to `# typochecker: on` skips the lines between.
   "(?s)(#|//|;;)\\s*typochecker: off.*?\\n\\s*(#|//|;;)\\s*typochecker: on",
 ]
 extend-ignore-identifiers-re = [

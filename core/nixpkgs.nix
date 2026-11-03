@@ -1,9 +1,7 @@
 { inputs, config, ... }:
 {
-  # The flake's one nixpkgs instance: the nixpkgs-patch-* inputs applied,
-  # configured here. perSystem uses it as `pkgs` and aspects/nixpkgs.nix
-  # gives it to every host, so modules must not set nixpkgs.config or
-  # nixpkgs.overlays.
+  # The flake's only nixpkgs instance, which every host uses. Configure nixpkgs
+  # here, because modules can't set nixpkgs.config or nixpkgs.overlays.
   perSystem =
     { system, lib, ... }:
     {

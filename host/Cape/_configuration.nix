@@ -6,9 +6,8 @@
 
   time.timeZone = "America/New_York";
 
-  # A headless server: no documentation, and no command-not-found, which
-  # only works with a channel anyway.
   documentation.enable = false;
+  # It needs a channel, which this host doesn't have.
   programs.command-not-found.enable = false;
 
   programs.vim = {

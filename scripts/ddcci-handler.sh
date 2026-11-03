@@ -1,6 +1,6 @@
 # shellcheck shell=bash
-# Body only: buildBashTool wraps this with a shebang, `set -euo pipefail` and a
-# PATH built from the overlay's runtimeInputs.
+# buildBashTool adds the shebang and `set -euo pipefail`. Add new commands to
+# the overlay's runtimeInputs.
 #
 # Invoked as a systemd template unit, so $1 is the i2c device name from %i.
 

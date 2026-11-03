@@ -1,15 +1,10 @@
 # shellcheck shell=bash
-# Body only: buildBashTool wraps this with a shebang, `set -euo pipefail` and a
-# PATH built from the overlay's runtimeInputs.
+# buildBashTool adds the shebang and `set -euo pipefail`. Add new commands to
+# the overlay's runtimeInputs.
 #
-# Runs from Noctalia's theme_mode_changed and started hooks, and switches both
-# the GTK and the Qt light/dark theme.
-#
-# theme_mode_changed furnishes NOCTALIA_THEME_MODE. `started` has no mode in the
-# environment (and the first resolve at login does not fire theme_mode_changed),
-# so ask the shell over IPC, which is up before startup hooks run. Noctalia
-# writes color-scheme with an async write, so that key is only a fallback in case
-# IPC times out.
+# Noctalia's started hook sets no NOCTALIA_THEME_MODE, so ask the shell over
+# IPC, which is up before startup hooks run. color-scheme is only a fallback,
+# because Noctalia writes it asynchronously.
 
 mode="${NOCTALIA_THEME_MODE:-}"
 
@@ -31,35 +26,23 @@ else
   scheme=prefer-dark
 fi
 
-# gtk-theme is what GTK3 apps follow. GTK3 has no color-scheme concept at all, so
-# its light/dark variant can only be selected by theme name.
+# GTK3 has no color-scheme, so it picks light or dark by theme name.
 dconf write /org/gnome/desktop/interface/gtk-theme "'$theme'"
 
-# color-scheme is what libadwaita apps follow (through the desktop portal), and
-# Noctalia only writes it from its built-in template pipeline, which is disabled
-# here because those templates also inject Noctalia's own CSS into GTK apps.
-# Writing it from this hook keeps the key in step with the mode without that.
+# Written last, because a gtk-theme write after it makes GTK4 apps re-parse
+# their theme as light.
 dconf write /org/gnome/desktop/interface/color-scheme "'$scheme'"
 
-# X11 GTK apps read XSETTINGS, not dconf, so they need the same theme name written
-# to the XSETTINGS property. xwayland-satellite owns the selection (for DPI); the
-# helper rewrites that property in place and preserves the satellite's keys.
-# No-op when no X display exists.
+# X11 GTK apps read their theme from XSETTINGS instead of dconf.
 if [ -n "${DISPLAY:-}" ]; then
   xsettings-theme --theme "$theme" || true
 fi
 
-# Qt apps run KDE's platform theme (QT_QPA_PLATFORMTHEME=kde, Qt 5 and 6), which
-# reads the color groups in kdeglobals. plasma-apply-colorscheme writes them and
-# sends the notifyChange signal that makes running apps reload. It is a no-op
-# when kdeglobals already names the requested scheme.
-#
-# Its X11 side effects are not wanted here, so it runs detached from X: without
-# DISPLAY its `xrdb -merge` (colors, plus Xcursor.theme from kcminputrc, which
-# would be breeze_cursors) and the root-window cursor reset both fail quietly.
-# The offscreen platform keeps it off Wayland too; it only needs QColor.
-# It also pushes GTK_RC_FILES/GTK2_RC_FILES into the session environment when
-# they are unset, so pass them along as set (keeping any existing value).
+# Unsetting DISPLAY makes plasma-apply-colorscheme's `xrdb -merge` and
+# root-window cursor reset fail quietly, so X11 apps keep their colors and
+# cursor. It needs no display, so offscreen keeps it off Wayland too. Setting
+# GTK_RC_FILES and GTK2_RC_FILES, empty if unset, stops it exporting them to
+# the session environment.
 if [ "$mode" = light ]; then
   qt_scheme=BreezeLight
 else

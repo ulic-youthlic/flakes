@@ -13,8 +13,8 @@
 
     den.schema.hm-host.includes = [
       {
-        # den applies hm-host includes at host scope and again per user;
-        # the key makes the module system import this only once.
+        # den applies hm-host includes at host scope and again per user, so the
+        # key makes the module system import this once.
         nixos.imports = [
           {
             key = "youthlic:home-manager-settings";
@@ -32,10 +32,8 @@
     den.schema.host =
       { config, lib, ... }:
       {
-        # Build NixOS hosts from nixpkgs with the nixpkgs-patch-* inputs
-        # applied. mkDefault: still beats den's option default, but leaves
-        # room for a per-host `instantiate` (the option is raw, so two
-        # equal-priority definitions would fail to merge).
+        # Builds NixOS hosts from the patched nixpkgs. mkDefault lets a host set
+        # its own, because two definitions of this raw option can't merge.
         instantiate = lib.mkIf (config.class == "nixos") (
           lib.mkDefault (
             args:

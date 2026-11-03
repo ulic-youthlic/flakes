@@ -73,9 +73,8 @@ func run(ctx context.Context, args []string, stdout io.Writer) error {
 	return serve(ctx, newServer(p), ln)
 }
 
-// newServer returns the HTTP server for p. Its deadlines keep any client,
-// however slowly it sends or reads, from holding a connection longer than one
-// transfer may take.
+// newServer returns the HTTP server for p. Its deadlines stop a slow client
+// from holding a connection longer than one transfer may take.
 func newServer(p *webdavProxy) *http.Server {
 	return &http.Server{
 		Handler:           logRequests(p),
@@ -86,11 +85,10 @@ func newServer(p *webdavProxy) *http.Server {
 	}
 }
 
-// serve runs srv on ln in its own goroutine, which reports back on a channel,
-// until either srv fails or ctx is done. It then shuts srv down and waits
-// up to shutdownTimeout for active requests to finish.
+// serve runs srv on ln until srv fails or ctx is done. It then waits up to
+// shutdownTimeout for active requests to finish.
 func serve(ctx context.Context, srv *http.Server, ln net.Listener) error {
-	// Unbuffered: every path below receives from served exactly once.
+	// Unbuffered, because every path below receives from served exactly once.
 	served := make(chan error)
 	go func() { served <- srv.Serve(ln) }()
 

@@ -31,8 +31,7 @@
       config = {
         programs.zen-browser = {
           enable = true;
-          # The overlay's build instead of the flake's own. The module only
-          # applies these two settings to its own build, so pass them here.
+          # The module applies these two settings only to the flake's build.
           unwrappedPackage = pkgs.zen-browser.twilight-unwrapped.override {
             inherit (config.programs.zen-browser) policies enablePrivateDesktopEntry;
           };
@@ -250,7 +249,7 @@
                   definedAliases = [ "@cr" ];
                 };
                 "bing".metaData.hidden = true;
-                "google".metaData.alias = "@g"; # builtin engines only support specifying one additional alias
+                "google".metaData.alias = "@g"; # built-in engines take one extra alias
               };
             };
           };

@@ -186,7 +186,6 @@
                     (n "inactive-color" "#505050")
                   ])
                   (n "focus-ring" [
-                    # (n "off")
                     (n "width" 4)
                     (n "active-color" "#7fc8ff")
                     (n "active-gradient" {

@@ -1,6 +1,4 @@
 {
-  # ASUS laptop daemons: asusd for platform profiles, supergfxd for the
-  # hybrid GPU.
   den.aspects.asus.nixos.services = {
     asusd = {
       enable = true;

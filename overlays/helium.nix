@@ -19,10 +19,9 @@
             # bash
             ''
               ${prevAttrs.postFixup or ""}
-              # Bundled loader only sees SwiftShader next to the binary. NixOS
-              # vulkan-loader searches /run/opengl-driver for Intel/NVIDIA ICDs.
-              # Dawn/WebGPU can still use Vulkan; Ozone Wayland compositing cannot
-              # (wayland_surface_factory.cc rejects --enable-features=Vulkan).
+              # The bundled Vulkan loader finds only SwiftShader. NixOS's finds the
+              # GPU drivers in /run/opengl-driver. Only WebGPU uses it, because
+              # wayland_surface_factory.cc rejects --enable-features=Vulkan.
               ln -sfn ${lib.getLib vulkan-loader}/lib/libvulkan.so.1 $out/opt/helium/libvulkan.so.1
               wrapProgram $out/bin/helium \
                 --prefix LD_LIBRARY_PATH : ${

@@ -2,11 +2,12 @@
 {
   den.quirks.xdg-mime.description = "Default MIME applications contributed by application aspects.";
 
-  # Collect once per host, including declarations from its users.
+  # Collected once per host, from the host and its users.
   den.schema.host.includes = [ den.aspects.xdg ];
   den.schema.user.includes = [ den.policies.xdg-to-host ];
 
-  # Den uses these argument names to select the host/user scope.
+  # den selects the host and user scope by these argument names, so keep them
+  # although they're unused.
   den.policies.xdg-to-host =
     { host, user, ... }:
     let

@@ -8,15 +8,14 @@
     {
       noctalia-theme-sync = buildBashTool {
         pname = "noctalia-theme-sync";
-        # Resolve through `final`, not `prev`: overlays compose in name order, so
-        # `xsettings-theme` (later alphabetically) is not in `prev` here. Also,
-        # hyphenated names cannot come from `with prev;`.
+        # From `final`, because overlays compose in name order and
+        # xsettings-theme's comes after this one.
         runtimeInputs = [
           final.dconf
           final.noctalia
           final.xsettings-theme
-          # plasma-apply-colorscheme. Only on the hook's PATH, so none of
-          # plasma-workspace's kded modules or D-Bus services enter the profile.
+          # For plasma-apply-colorscheme. Keep it off the profiles, which would
+          # pick up its kded modules and D-Bus services.
           final.kdePackages.plasma-workspace
         ];
         meta = {

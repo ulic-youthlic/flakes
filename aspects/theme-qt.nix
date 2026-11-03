@@ -1,26 +1,20 @@
 {
-  # Qt apps take their palette from KDE's platform theme, which reads the color
-  # groups in ~/.config/kdeglobals and reloads them live on KDE's notifyChange
-  # D-Bus signal. The Noctalia theme hook writes those groups for each mode.
-  #
-  # NixOS rather than home-manager: NixOS joins qt.enable's profile plugin
-  # directories with the fcitx5 entry into one QT_PLUGIN_PATH, where home-manager
-  # would set a second value that replaces it.
+  # Set in NixOS, which merges QT_PLUGIN_PATH with fcitx5's entry. A
+  # home-manager value would replace it.
   den.aspects.theme-qt.nixos =
     { pkgs, ... }:
     {
       qt.enable = true;
 
-      # Not qt.platformTheme = "kde": that also installs systemsettings.
-      #
-      # Qt 6 only: no installed app links the system's Qt 5. WeChat links Qt
-      # 5.15 statically, and static Qt never loads plugins.
+      # qt.platformTheme = "kde" would also install systemsettings.
       environment.variables.QT_QPA_PLATFORMTHEME = "kde";
 
+      # Qt 6 only, because WeChat, the only Qt 5 app, links Qt statically and
+      # can't load plugins.
       environment.systemPackages = with pkgs.kdePackages; [
         plasma-integration
-        # Widget style (the platform theme's default) plus the BreezeLight and
-        # BreezeDark color schemes.
+        # The platform theme's default style, and the color schemes the
+        # Noctalia hook applies.
         breeze
       ];
 

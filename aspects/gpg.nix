@@ -7,7 +7,6 @@
       ...
     }:
     let
-      # Hosts without a graphical session only need the terminal pinentry.
       graphical = osConfig.services.graphical-desktop.enable;
     in
     {

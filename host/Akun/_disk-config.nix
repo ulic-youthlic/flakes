@@ -25,8 +25,7 @@
               content = {
                 type = "luks";
                 name = "crypto";
-                # disable settings.keyFile if you want to use interactive password entry
-                # passwordFile = "/tmp/secret.key"; # Interactive
+                # Remove settings.keyFile to type the passphrase at boot.
                 settings = {
                   allowDiscards = true;
                   keyFile = "/dev/disk/by-label/LUKS_DECR";

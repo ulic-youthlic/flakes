@@ -123,8 +123,8 @@
                     "-d single"
                     "/dev/mapper/crypto1"
                   ];
-                  # Only @root and @home are snapshotted/backed up by btrbk (see ./_filesystem.nix).
-                  # Everything else lives in its own subvolume so it is excluded from those snapshots.
+                  # btrbk backs up only @root and @home, so the other subvolumes
+                  # keep their data out of the backup.
                   subvolumes =
                     let
                       mountOptions = [
@@ -140,14 +140,14 @@
                       "@gnu" = subvol "/gnu";
                       "@log" = subvol "/var/log";
                       "@tmp" = subvol "/tmp";
-                      # nodatacow is set with `chattr +C` on the subvolume root, not as a mount option
+                      # nodatacow comes from `chattr +C` on the subvolume root.
                       "@torrents" = subvol "/var/lib/rqbit";
                       "@cache" = subvol "/home/david/.cache";
                       "@downloads" = subvol "/home/david/dls";
                       "@steam" = subvol "/home/david/.local/share/Steam";
                       "@prismlauncher" = subvol "/home/david/.local/share/PrismLauncher";
                       "@bottles" = subvol "/home/david/.local/share/bottles";
-                      # btrbk snapshot_dir, reached through /mnt/btr_pool
+                      # btrbk's snapshot_dir, reached through /mnt/btr_pool.
                       "@snapshots" = { };
                     };
                 };

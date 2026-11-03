@@ -1,22 +1,16 @@
 { denOverlay, ... }:
 {
-  # The bash counterpart of buildGoTool: wraps a body under ./scripts into a
-  # writeShellApplication, which supplies the shebang, `set -euo pipefail` and a
-  # PATH built from runtimeInputs, then shellchecks the result.
-  #
-  # Only the body lives in scripts/<pname>.sh — no shebang, no `set -`, no PATH
-  # juggling — so the same file is a script a human can read on its own.
+  # Builds scripts/<pname>.sh with writeShellApplication, so the script holds
+  # only its body.
   den.overlays.buildBashTool = denOverlay.lib.inject (
     { final }:
     {
-      # Selects scripts/<pname>.sh.
       pname,
-      # Name of the produced executable; the two differ when the script is a
-      # drop-in replacement for another program (pinentry-selector -> pinentry).
+      # The executable's name, for a script that stands in for another program.
       name ? pname,
       runtimeInputs ? [ ],
       runtimeEnv ? null,
-      # Replaces @token@ in the body, for values only the caller knows.
+      # Replaces each @token@ in the body.
       substitutions ? { },
       meta ? { },
     }:

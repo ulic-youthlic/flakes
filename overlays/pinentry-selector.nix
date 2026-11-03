@@ -6,7 +6,6 @@
       buildBashTool,
     }:
     {
-      # Installed as `pinentry`, shadowing the real one on PATH.
       pinentry-selector = buildBashTool {
         pname = "pinentry-selector";
         name = "pinentry";

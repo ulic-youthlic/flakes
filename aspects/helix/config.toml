@@ -8,8 +8,7 @@ line-number = "relative"
 popup-border = "all"
 true-color = true
 undercurl = true
-# letters in the beginning are used first
-# move home raw letters to the beginning
+# Labels are assigned in order, so home-row letters come first.
 jump-label-alphabet = "jkdls;aurieowpqnvmcxz"
 
 [editor.statusline]

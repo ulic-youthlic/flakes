@@ -42,7 +42,6 @@ paths containing `/_`, which hold plain NixOS or home-manager modules.
 | `./host/${machine}.nix`    | the machine in `den.hosts`, the aspects it includes and its settings                       |
 | `./host/${machine}/_*.nix` | machine-local NixOS modules: hardware, disks, boot, networking                             |
 | `./users/${user}.nix`      | the user account and the aspects the user includes on every machine                        |
-| `./users/${user}/*.nix`    | the user's own aspects, `den.aspects.${user}.<name>`                                       |
 | `./aspects/<feature>*`     | shared feature aspects, `den.aspects.<name>`, each with `nixos` and/or `homeManager` parts |
 | `./overlays`               | overlays, defined with den-overlays and composed into `overlays.default`                   |
 

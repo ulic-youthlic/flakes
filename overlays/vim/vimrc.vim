@@ -4,12 +4,10 @@ source $VIMRUNTIME/defaults.vim
 colorscheme one
 set background=light
 
-" Set airline
 let g:airline#extensions#tabline#enabled = 0
 let g:airline#extensions#tabline#formatter = "unique_tail_improved"
 let g:airline_powerline_fonts = 1
 
-" Set option
 set autoindent
 set autoread
 set backspace=indent,eol,start

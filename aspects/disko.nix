@@ -1,5 +1,5 @@
 { inputs, ... }:
 {
-  # Hosts declare their own disk layouts; this only provides the options.
+  # Each host declares its own disk layout.
   den.aspects.disko.nixos.imports = [ inputs.disko.nixosModules.disko ];
 }

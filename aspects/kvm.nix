@@ -1,6 +1,5 @@
 {
-  # Include per user: the user joins the libvirtd and kvm groups, and
-  # virt-manager connects to the system libvirt daemon by default.
+  # Include per user, because only the including user joins libvirtd and kvm.
   den.aspects.kvm = {
     nixos =
       { pkgs, user, ... }:

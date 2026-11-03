@@ -97,8 +97,6 @@
                   type = "https";
                   tag = "alidns";
                   server = "dns.alidns.com";
-
-                  # dialer
                   domain_resolver = "local";
                 }
                 {
@@ -152,15 +150,14 @@
                 }
               ];
               final = "cloudflare";
-              # strategy = "prefer_ipv4";
               strategy = "ipv4_only";
               cache_capacity = 1000;
               optimistic = {
                 enabled = true;
                 timeout = "3d";
-              }; # enable optimistic dns cache, when dns cache expired but without timeout, return the cache and toggle refresh in the background
-              timeout = "10s"; # default timeout for every dns query. can be overrode by `rules.[].timeout` or `domain_resolver.timeout`
-              reverse_mapping = false; # store reverse mapping of dns record, to provide domain name when route traffic
+              };
+              timeout = "10s";
+              reverse_mapping = false;
             };
             inbounds = [
               {
@@ -241,7 +238,7 @@
                   outbound = "limited-out";
                 }
               ];
-              final = "proxy-out"; # tag of default outbound
+              final = "proxy-out";
               auto_detect_interface = true;
               default_domain_resolver = {
                 server = "alidns";

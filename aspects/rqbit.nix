@@ -18,7 +18,6 @@
         openFirewall = true;
         httpPort = 9092;
       };
-      # The host's users may manage the downloads.
       users.groups.rqbit.members = map (user: user.userName) (lib.attrValues host.users);
       sops.secrets.${cfg.sops.secret}.path = cfg.sops.path;
       systemd.services.rqbit = {

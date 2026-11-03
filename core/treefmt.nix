@@ -48,8 +48,7 @@
           includes = [ "*" ];
           excludes = [ "assets/*" ] ++ config.files.extend-exclude;
           configFile = "${../.typos.toml}";
-          # Disable all extra option in treefmt module.
-          # Use config file.
+          # Pinned off so the flags can't override .typos.toml.
           sort = false;
           isolated = false;
           hidden = false;

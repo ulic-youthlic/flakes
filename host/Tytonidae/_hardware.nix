@@ -9,14 +9,14 @@
     tlp = {
       pd.enable = true;
       settings = {
-        TLP_AUTO_SWITCH = 2; # automatic AC/battery switch, but keep a profile you pick by hand
+        TLP_AUTO_SWITCH = 2; # switch on AC/battery, but keep a profile picked by hand
         PLATFORM_PROFILE_ON_AC = "performance";
         PLATFORM_PROFILE_ON_BAT = "balanced";
-        PLATFORM_PROFILE_ON_SAV = "quiet"; # your firmware calls power saving "quiet"
+        PLATFORM_PROFILE_ON_SAV = "quiet"; # the firmware's name for power saving
         CPU_ENERGY_PERF_POLICY_ON_AC = "balance_performance";
         CPU_ENERGY_PERF_POLICY_ON_BAT = "balance_power";
         CPU_ENERGY_PERF_POLICY_ON_SAV = "power";
-        # soft-block wifi on boot; unblock manually with `rfkill unblock wifi`
+        # Unblock with `rfkill unblock wifi`.
         DEVICES_TO_DISABLE_ON_STARTUP = "wifi";
         RESTORE_DEVICE_STATE_ON_STARTUP = 0;
       };

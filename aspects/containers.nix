@@ -10,8 +10,8 @@
         cfg = host.containers;
       in
       {
-        # Each container runs one service, managed from the host: it needs no
-        # documentation, no command-not-found and no Nix of its own.
+        # Each container runs one service managed from the host, so it needs no
+        # documentation, command-not-found or Nix.
         options.containers = lib.mkOption {
           type = lib.types.attrsOf (
             lib.types.submodule {

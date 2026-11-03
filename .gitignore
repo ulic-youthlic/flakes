@@ -1,13 +1,4 @@
-###---------------###
-###  GitHub: Nix  ###
-###---------------###
-
-# Ignore build outputs from performing a nix-build or `nix build` command
 result
 result-*
-
-# Ignore automatically generated direnv output
 .direnv
-
-# Ignore Rust build output from `cargo build` / clippy / rust-analyzer
 target

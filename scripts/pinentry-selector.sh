@@ -1,12 +1,10 @@
 # shellcheck shell=bash
-# Body only: buildBashTool wraps this with a shebang, `set -euo pipefail` and a
-# PATH built from the overlay's runtimeInputs.
-#
-# Installed as `pinentry`, shadowing the real one on PATH.
+# buildBashTool adds the shebang and `set -euo pipefail`. Add new commands to
+# the overlay's runtimeInputs.
 
 # gpg passes the client's session type to the agent, and SSH logins are "tty".
-# Prompt in that terminal: gpg-agent has the desktop's D-Bus, so pinentry-gnome3
-# would open its dialog on the desktop instead.
+# Prompt in that terminal, because pinentry-gnome3 would open its dialog on the
+# desktop through the agent's D-Bus.
 if [ "${XDG_SESSION_TYPE-}" = tty ]; then
   exec pinentry-tty "$@"
 fi

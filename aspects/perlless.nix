@@ -1,17 +1,12 @@
 {
-  # nixpkgs' perlless profile without its check
-  # (system.forbiddenDependenciesRegexes): /etc becomes an overlay and
-  # userborn manages users, so activation no longer runs setup-etc.pl and
-  # update-users-groups.pl. Desktop apps still pull perl into the closure
-  # (xdg-utils, aspell, steam, ...).
+  # nixpkgs' perlless profile without system.forbiddenDependenciesRegexes,
+  # because desktop apps such as xdg-utils and steam still depend on perl.
   den.aspects.perlless.nixos =
     { pkgs, ... }:
     {
       system.etc.overlay.enable = true;
-      # The first switch mounts the overlay over the old /etc with an empty
-      # upper layer, hiding the state kept there (shadow, SSH host keys,
-      # machine-id, ...). Refuse it until that state is copied to
-      # /.rw-etc/upper.
+      # The first switch would hide the old /etc's state, such as shadow, SSH
+      # host keys and machine-id, under an empty upper layer.
       system.preSwitchChecks.etcOverlayUpper = ''
         if [ "$2" != dry-activate ] && ! ${pkgs.util-linux}/bin/mountpoint -q /etc && [ ! -e /.rw-etc/upper/shadow ]; then
           echo "/etc is not an overlay yet: copy its state to /.rw-etc/upper first" >&2

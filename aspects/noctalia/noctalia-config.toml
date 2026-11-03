@@ -220,14 +220,14 @@ direction = "down_right"
 [theme]
 builtin = "Catppuccin"
 community_palette = "Ayu Blue"
-# auto follows the day/night schedule of [location] (set at runtime in
-# settings.toml) and writes color-scheme, which GTK4 follows; GTK3 is switched
-# by the hooks in ./default.nix.
+# Follows the day/night schedule of [location], which is set at runtime in
+# settings.toml.
 mode = "auto"
 source = "builtin"
 wallpaper_scheme = "m3-content"
 
 [theme.templates]
+# The built-in templates inject Noctalia's CSS into GTK apps.
 enable_builtin_templates = false
 
 [wallpaper.automation]

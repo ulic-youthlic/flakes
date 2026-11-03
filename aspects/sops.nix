@@ -21,7 +21,6 @@
       };
     };
 
-    # The CLIs for editing secrets, for users who do.
     cli.homeManager =
       { pkgs, ... }:
       {

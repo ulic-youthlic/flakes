@@ -10,7 +10,6 @@
         ...
       }:
       let
-        # Script body lives in ./scripts, packaged by the bash overlay.
         themeSync = pkgs.noctalia-theme-sync;
       in
       {
@@ -23,13 +22,15 @@
         ];
         config.programs.noctalia = {
           enable = true;
-          # The module defaults to the flake's own build; use the overlay's.
+          # The module would use the flake's own build.
           package = pkgs.noctalia;
           systemd.enable = true;
           settings = lib.recursiveUpdate (fromTOML (builtins.readFile ./noctalia-config.toml)) {
             shell.avatar_path = "${config.home.homeDirectory}/.face";
             wallpaper.directory = "${config.home.homeDirectory}/pic/wallpapers";
 
+            # `started` covers login, because Noctalia's first resolved mode
+            # doesn't fire theme_mode_changed.
             hooks = {
               theme_mode_changed = "${lib.getExe themeSync}";
               started = "${lib.getExe themeSync}";

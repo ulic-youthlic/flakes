@@ -10,15 +10,14 @@ let
   inherit (inputs) deploy-rs;
   inherit (config.flake) nixosConfigurations;
   hosts = lib.concatMap lib.attrValues (lib.attrValues config.den.hosts);
-  # deploy-rs's activation helpers over the host's own pkgs, with nixpkgs'
-  # deploy-rs (the CLI aspects/nix.nix installs) providing activate-rs.
+  # deploy-rs's activation helpers over the host's pkgs, with nixpkgs' deploy-rs
+  # as activate-rs.
   deployLib =
     pkgs:
     (deploy-rs.overlays.default (pkgs // { deploy-rs.deploy-rs = pkgs.deploy-rs; }) pkgs).deploy-rs.lib;
   mkDeployNode = host: {
     "${host.name}" = {
       inherit (host.deploy) hostname;
-      # Account defined by den.aspects.deploy.
       sshUser = "deploy";
       interactiveSudo = true;
       profiles = {
@@ -37,7 +36,6 @@ in
 {
   imports = [
     {
-      # Hosts deployed with deploy-rs get the account it logs in as.
       den.schema.host.includes = [
         (
           { host, ... }:

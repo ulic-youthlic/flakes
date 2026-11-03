@@ -76,12 +76,13 @@ func (c config) validate() (settings, error) {
 	}, nil
 }
 
-// parseOrigin parses an HTTP(S) origin: a scheme and a host with an optional
-// port, nothing else.
+// parseOrigin parses an HTTP(S) origin, which is a scheme and a host with an
+// optional port.
 func parseOrigin(raw string) (*url.URL, error) {
 	u, err := url.Parse(raw)
 	if err != nil {
-		// Don't wrap: the parse error repeats the input, which may hold credentials.
+		// Not wrapped, because the parse error repeats the input, which may hold
+		// credentials.
 		return nil, errors.New("not a valid URL")
 	}
 	switch {

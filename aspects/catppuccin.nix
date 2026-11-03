@@ -28,9 +28,8 @@
         enable = true;
         flavor = "latte";
 
-        # Would otherwise default on with catppuccin.enable and inject
-        # Papirus-Light into GTK apps, which conflicts with the plain Adwaita
-        # icons set by ./theme-gtk via gtk.enable.
+        # Otherwise catppuccin.enable sets Papirus-Light as the GTK icon theme
+        # instead of Adwaita.
         gtk.icon.enable = false;
       };
     };
