@@ -26,7 +26,6 @@
             fcitx5 = {
               addons = with pkgs; [
                 qt6Packages.fcitx5-qt
-                kdePackages.fcitx5-qt
                 fcitx5-gtk
                 fcitx5-vinput
                 (fcitx5-rime.override {
