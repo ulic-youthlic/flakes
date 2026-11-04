@@ -1,11 +1,7 @@
 {
-  # Set in NixOS, which merges QT_PLUGIN_PATH with fcitx5's entry. A
-  # home-manager value would replace it.
   den.aspects.theme-qt.nixos =
     { pkgs, ... }:
     {
-      qt.enable = true;
-
       # qt.platformTheme = "kde" would also install systemsettings.
       environment.variables.QT_QPA_PLATFORMTHEME = "kde";
 
@@ -18,7 +14,7 @@
         breeze
       ];
 
-      # plasma-apply-colorscheme only offers schemes it finds here.
+      # The Noctalia hook links ~/.config/system.kdeglobals to a scheme here.
       environment.pathsToLink = [ "/share/color-schemes" ];
     };
 }

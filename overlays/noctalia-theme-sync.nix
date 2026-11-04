@@ -11,12 +11,13 @@
         # From `final`, because overlays compose in name order and
         # xsettings-theme's comes after this one.
         runtimeInputs = [
+          final.coreutils
+          final.dbus
           final.dconf
+          final.gawk
+          final.gnugrep
           final.noctalia
           final.xsettings-theme
-          # For plasma-apply-colorscheme. Keep it off the profiles, which would
-          # pick up its kded modules and D-Bus services.
-          final.kdePackages.plasma-workspace
         ];
         meta = {
           description = "Keep GTK and Qt light/dark themes in step with the Noctalia theme mode";

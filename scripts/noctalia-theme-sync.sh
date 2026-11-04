@@ -38,18 +38,26 @@ if [ -n "${DISPLAY:-}" ]; then
   xsettings-theme --theme "$theme" || true
 fi
 
-# Unsetting DISPLAY makes plasma-apply-colorscheme's `xrdb -merge` and
-# root-window cursor reset fail quietly, so X11 apps keep their colors and
-# cursor. It needs no display, so offscreen keeps it off Wayland too. Setting
-# GTK_RC_FILES and GTK2_RC_FILES, empty if unset, stops it exporting them to
-# the session environment.
+# KConfig reads system.kdeglobals as defaults beneath kdeglobals, so color
+# groups that Plasma's tools write to kdeglobals would hide the scheme.
+config="${XDG_CONFIG_HOME:-$HOME/.config}"
+color_groups='^\[(Colors:|ColorEffects:|WM\])'
+if grep -qsE "$color_groups" "$config/kdeglobals"; then
+  color_groups=$color_groups gawk -i inplace \
+    '/^\[/ { drop = $0 ~ ENVIRON["color_groups"] } !drop' "$config/kdeglobals"
+fi
+
 if [ "$mode" = light ]; then
   qt_scheme=BreezeLight
 else
   qt_scheme=BreezeDark
 fi
-env -u DISPLAY \
-  QT_QPA_PLATFORM=offscreen \
-  GTK_RC_FILES="${GTK_RC_FILES-}" \
-  GTK2_RC_FILES="${GTK2_RC_FILES-}" \
-  plasma-apply-colorscheme "$qt_scheme"
+# Linked through the system profile, so the link follows Breeze upgrades and
+# never points at a garbage-collected store path.
+ln -sfn "/run/current-system/sw/share/color-schemes/$qt_scheme.colors" \
+  "$config/system.kdeglobals"
+
+# Running Qt apps reload their palette on this signal. The first argument, 0,
+# is PaletteChanged.
+dbus-send --session --type=signal /KGlobalSettings \
+  org.kde.KGlobalSettings.notifyChange int32:0 int32:0
