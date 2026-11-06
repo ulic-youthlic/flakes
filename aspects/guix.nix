@@ -9,7 +9,7 @@
           dates = "weekly";
         };
         substituters.urls = [
-          "https://mirror.sjtu.edu.cn/guix/"
+          # "https://mirror.sjtu.edu.cn/guix/"
         ]
         ++ options.services.guix.substituters.urls.default;
       };
