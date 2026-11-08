@@ -25,6 +25,7 @@
                     inherit (identity) name;
                     email = identity.email.address;
                   };
+                  merge.conflictStyle = "zdiff3";
                   difftool.prompt = false;
                   pager.difftool = true;
                 };

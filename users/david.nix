@@ -102,6 +102,7 @@
       gh
       gpg
       jujutsu
+      mergiraf
       thunderbird
       xdg-dirs
       atuin
