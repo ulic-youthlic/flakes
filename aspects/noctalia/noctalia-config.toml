@@ -182,7 +182,6 @@ enabled = [
   "raycursive/niri-displays",
   "radimous/prismlauncher-instances",
   "noctalia/screen_recorder",
-  "mirei124/bangumi-progress",
 ]
 
 [shell]
@@ -241,11 +240,6 @@ type = "salemsayed/niri-active-workspace:active-workspace"
 
 [widget.active-workspace.actions]
 right = "panel-toggle raycursive/niri-displays:panel"
-
-[widget.bar]
-capsule = true
-capsule_opacity = 0.5
-type = "mirei124/bangumi-progress:bar"
 
 [widget.battery]
 hide_when_plugged = true

@@ -24,6 +24,10 @@
       url = "https://github.com/NixOS/nixpkgs/pull/582052.patch";
       flake = false;
     };
+    nixpkgs-patch-bump-rqbit = {
+      url = "https://github.com/NixOS/nixpkgs/pull/585768.patch";
+      flake = false;
+    };
     nixpkgs-multiverse = {
       type = "github";
       owner = "fzakaria";
