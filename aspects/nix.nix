@@ -22,6 +22,7 @@
             "https://cache.flox.dev"
             "https://cache.lantian.pub/lantian"
             "https://nix-community.cachix.org"
+            "https://starrynix-derivations.cachix.org/"
           ];
           trusted-users = [
             "root"
@@ -32,6 +33,7 @@
             "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
             "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
             "flox-cache-public-1:7F4OyH7ZCnFhcze3fJdfyXYLQw/aV7GEed86nQ7IsOs="
+            "starrynix-derivations.cachix.org-1:xeKb1mqP+suib++KMMe64pofNgsSgDJQLgcV2FVNZ2s="
           ];
           auto-optimise-store = lib.mkDefault true;
           experimental-features = [

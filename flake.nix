@@ -193,5 +193,14 @@
         flake-parts.follows = "flake-parts";
       };
     };
+
+    StarryNix-Derivations = {
+      type = "github";
+      owner = "StarryReverie";
+      repo = "StarryNix-Derivations";
+      inputs = {
+        flake-parts.follows = "flake-parts";
+      };
+    };
   };
 }

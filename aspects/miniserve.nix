@@ -16,6 +16,10 @@
           directory = "${pkgs.ariang}/share/ariang";
           isSpa = true;
         };
+        sable = {
+          directory = toString pkgs.sable;
+          isSpa = true;
+        };
       };
       apps = lib.mapAttrs (
         _: app:

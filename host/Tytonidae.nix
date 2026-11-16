@@ -39,6 +39,10 @@
           template = "ariang";
           port = 9096;
         };
+        sable = {
+          template = "sable";
+          port = 9093;
+        };
       };
       readest = rec {
         port = 9097;
