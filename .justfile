@@ -15,10 +15,10 @@ default:
 switch specialisation=DEFAULT_SPECIALISATION:
     nh os switch {{ quote(FLAKE_HOME) }} {{ if specialisation == DEFAULT_SPECIALISATION { "-S" } else { "-s " + quote(specialisation) } }}
 
-# Update flake inputs, displaying progress with nix-output-monitor.
+# Update flake inputs, displaying progress with rom.
 [group('maintenance')]
 update:
-    nix flake update --log-format internal-json 2>&1 | nom --json
+    rom flake update
 
 # Refresh package sources managed by nvfetcher.
 [group('maintenance')]

@@ -10,7 +10,7 @@
 
   environment.systemPackages = with pkgs; [
     radicle-desktop
-    nix-output-monitor
+    rom
     wget
     git
     vim-full
