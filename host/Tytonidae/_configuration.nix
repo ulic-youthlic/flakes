@@ -29,7 +29,6 @@
     zulip
     aria2
 
-    juicity
     waypipe
     iperf3
 

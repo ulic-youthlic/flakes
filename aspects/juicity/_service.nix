@@ -23,7 +23,7 @@ in
     services.juicity = {
       client = {
         enable = lib.mkEnableOption "juicity-client";
-        package = lib.mkPackageOption pkgs "juicity" { };
+        package = lib.mkPackageOption pkgs "juicity-rs" { };
         group = lib.mkOption {
           type = lib.types.nullOr lib.types.str;
           example = "juicity";
@@ -33,7 +33,7 @@ in
           type = settingsFormat.type;
           default = { };
           example = {
-            listen = ":1000";
+            listen = "127.0.0.1:1000";
             server = "112.32.62.11:23182";
             uuid = "00000000-0000-0000-0000-000000000000";
             password = "my_password";
@@ -44,7 +44,7 @@ in
           };
           description = ''
             Juicity client configuration, for configuration options
-            see example of [client](https://github.com/juicity/juicity/blob/main/install/example-client.json) on github.
+            see the [juicity-rs README](https://github.com/juicity/juicity-rs#configuration).
           '';
         };
         configFile = lib.mkOption {
@@ -68,7 +68,7 @@ in
       };
       server = {
         enable = lib.mkEnableOption "juicity-server";
-        package = lib.mkPackageOption pkgs "juicity" { };
+        package = lib.mkPackageOption pkgs "juicity-rs" { };
         group = lib.mkOption {
           type = lib.types.nullOr lib.types.str;
           example = "juicity";
@@ -79,7 +79,7 @@ in
           default = { };
           description = ''
             Juicity server configuration, for configuration options
-            see example of [server](https://github.com/juicity/juicity/blob/main/install/example-server.json) on github.
+            see the [juicity-rs README](https://github.com/juicity/juicity-rs#configuration).
           '';
           example = {
             listen = ":23182";
@@ -141,7 +141,7 @@ in
           juicity-client Service
         '';
         documentation = [
-          "https://github.com/juicity/juicity"
+          "https://github.com/juicity/juicity-rs"
         ];
         after = [
           "network.target"
@@ -153,16 +153,7 @@ in
         serviceConfig = {
           Type = "simple";
           DynamicUser = true;
-          CapabilityBoundingSet = [
-            "CAP_NET_ADMIN"
-            "CAP_NET_BIND_SERVICE"
-            "CAP_NET_RAW"
-          ];
-          AmbientCapabilities = [
-            "CAP_NET_ADMIN"
-            "CAP_NET_BIND_SERVICE"
-            "CAP_NET_RAW"
-          ];
+          CapabilityBoundingSet = "";
           ExecStart = ''
             ${lib.getExe' cfg.client.package "juicity-client"} run --disable-timestamp --config ${clientConfigFile}
           '';
@@ -181,7 +172,7 @@ in
           juicity-server Service
         '';
         documentation = [
-          "https://github.com/juicity/juicity"
+          "https://github.com/juicity/juicity-rs"
         ];
         after = [
           "network.target"

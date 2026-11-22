@@ -30,6 +30,23 @@
     };
     date = "2026-07-30";
   };
+  juicity-rs = {
+    pname = "juicity-rs";
+    version = "v1.1.5";
+    src = fetchFromGitHub {
+      owner = "juicity";
+      repo = "juicity-rs";
+      rev = "v1.1.5";
+      fetchSubmodules = false;
+      sha256 = "sha256-ep4TPAqrFIEB/IEzXYg/WTzOYAdvAqfFe6zOuDrn6kU=";
+    };
+    cargoLock."Cargo.lock" = {
+      lockFile = ./. + "/sha256-ep4TPAqrFIEB_IEzXYg_WTzOYAdvAqfFe6zOuDrn6kU=/Cargo.lock";
+      outputHashes = {
+        
+      };
+    };
+  };
   readest = {
     pname = "readest";
     version = "3a6b38a33671b41d72d5a953eefc151275ba6603";

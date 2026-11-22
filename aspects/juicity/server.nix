@@ -3,7 +3,6 @@
     {
       config,
       lib,
-      pkgs,
       ...
     }:
     {
@@ -40,7 +39,6 @@
           };
           services.juicity.server = {
             enable = true;
-            package = pkgs.juicity;
             configFile = "${config.sops.templates."juicity-server-config.json".path}";
             allowedOpenFirewallPorts = [
               23182

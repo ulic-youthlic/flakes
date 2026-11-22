@@ -41,6 +41,32 @@
         },
         "version": "d11e2ca1f45618a9ac0756368255154b1e50f022"
     },
+    "juicity-rs": {
+        "cargoLock": {
+            "Cargo.lock": [
+                "sha256-ep4TPAqrFIEB_IEzXYg_WTzOYAdvAqfFe6zOuDrn6kU=/Cargo.lock",
+                {}
+            ]
+        },
+        "date": null,
+        "extract": null,
+        "name": "juicity-rs",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "juicity",
+            "repo": "juicity-rs",
+            "rev": "v1.1.5",
+            "sha256": "sha256-ep4TPAqrFIEB/IEzXYg/WTzOYAdvAqfFe6zOuDrn6kU=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "v1.1.5"
+    },
     "readest": {
         "cargoLock": null,
         "date": "2026-10-21",

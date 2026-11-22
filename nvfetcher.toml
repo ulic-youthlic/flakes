@@ -14,3 +14,8 @@ src.git = "https://github.com/top-mind/OuterWildsTextAdventureWeb.git"
 fetch.github = "readest/readest"
 src.git = "https://github.com/readest/readest.git"
 git.fetchSubmodules = true
+
+[juicity-rs]
+fetch.github = "juicity/juicity-rs"
+src.github = "juicity/juicity-rs"
+cargo_lock = ["Cargo.lock"]
