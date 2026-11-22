@@ -6,7 +6,7 @@
 # Prompt in that terminal, because pinentry-gnome3 would open its dialog on the
 # desktop through the agent's D-Bus.
 if [ "${XDG_SESSION_TYPE-}" = tty ]; then
-  exec pinentry-tty "$@"
+	exec pinentry-tty "$@"
 fi
 
 # pinentry-gnome3 handles every other case, falling back to curses without D-Bus
