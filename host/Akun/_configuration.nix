@@ -21,12 +21,6 @@
     wechat
   ];
 
-  services.scx = {
-    enable = true;
-    scheduler = "scx_lavd";
-    package = pkgs.scx.rustscheds;
-  };
-
   boot = {
     kernelPackages = pkgs.linuxKernel.packages.linux_zen;
     loader.systemd-boot.enable = true;
