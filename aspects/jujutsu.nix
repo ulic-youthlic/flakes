@@ -38,36 +38,21 @@
                       "new"
                       "trunk()"
                     ];
-                    tug = [
-                      "bookmark"
-                      "move"
-                      "--from"
-                      "closest_bookmark(@)"
-                      "--to"
-                      "closest_pushable(@)"
-                    ];
                   };
                   snapshot = {
-                    auto-track = "all()";
                     max-new-file-size = 0;
                   };
                   fsmonitor = {
                     backend = "watchman";
-                    watchman.register-snapshot-trigger = true;
+                    watchman.register-snapshot-trigger = false;
                   };
                   ui = {
-                    color = "auto";
                     movement.edit = true;
                     graph.style = "curved";
                     show-cryptographic-signatures = true;
-                    diff-editor = ":builtin";
-                    diff = {
-                      color-words = {
-                        conflict = "pair";
-                      };
-                    };
                     default-command = "l";
                   };
+                  diff.color-words.conflict = "pair";
                   templates = {
                     log = ''
                       builtin_log_compact_full_description
@@ -76,11 +61,13 @@
                   template-aliases = {
                     "format_short_signature(signature)" = "signature";
                   };
+                  reverts = {
+                    bookmark-advance-to = "closest_pushable(@)";
+                  };
                   revset-aliases = {
-                    "closest_bookmark(to)" = "heads(::to & bookmarks())";
                     "closest_pushable(to)" =
                       "heads(::to & mutable() & ~description(exact:\"\") & (~empty() | merges()))";
-                    "desc(x)" = "description(x)";
+                    "desc(x)" = "description(substring-i:x)";
                     "pending()" = ".. ~ ::tags() ~ ::remote_bookmarks() ~ @ ~ private()";
                     "private()" = ''
                       description(glob:'wip:*') |
@@ -94,13 +81,14 @@
                   };
                   git = {
                     abandon-unreachable-commits = false;
+                    private-commits = "private()";
                   };
                 };
               };
             }
             (lib.mkIf (signingKey != null) {
               programs.jujutsu.settings = {
-                git.sign-on-push = true;
+                reverts.git-sign-on-push = "~signed() & mine()";
                 signing = {
                   key = signingKey;
                   behavior = "drop";
