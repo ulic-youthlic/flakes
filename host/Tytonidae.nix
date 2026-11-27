@@ -112,7 +112,10 @@
           ./Tytonidae/_networking.nix
         ];
         users.users.david = {
-          extraGroups = [ "audio" ];
+          extraGroups = [
+            "audio"
+            "i2c"
+          ];
           openssh.authorizedKeys.keyFiles = [ ./Tytonidae/tytonidae.pub ];
         };
       };

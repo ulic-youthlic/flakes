@@ -43,6 +43,8 @@
       users = [ "david" ];
     };
     graphics.package = pkgs.mesa;
+    # Noctalia's ddcutil reaches external monitors through /dev/i2c-*.
+    i2c.enable = true;
     intelgpu = {
       vaapiDriver = "intel-media-driver";
     };
@@ -64,12 +66,6 @@
     };
   };
   boot = {
-    extraModulePackages = with config.boot.kernelPackages; [ ddcci-driver ];
-    kernelModules = [
-      "ddcci"
-      "ddcci-backlight"
-      "i2c-dev"
-    ];
     binfmt = {
       emulatedSystems = [
         "aarch64-linux"
@@ -78,17 +74,4 @@
       ];
     };
   };
-  systemd.services."ddcci@" = {
-    description = "ddcci handler";
-    after = [ "graphical.target" ];
-    before = [ "shutdown.target" ];
-    conflicts = [ "shutdown.target" ];
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = "${lib.getExe pkgs.ddcci-handler} %i";
-    };
-  };
-  services.udev.extraRules = ''
-    SUBSYSTEM=="i2c-dev", ACTION=="add", ATTR{name}=="NVIDIA i2c adapter*", TAG+="ddcci", TAG+="systemd", ENV{SYSTEMD_WANTS}+="ddcci@$kernel.service"
-  '';
 }

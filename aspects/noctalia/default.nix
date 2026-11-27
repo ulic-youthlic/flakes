@@ -24,6 +24,8 @@
           enable = true;
           # The module would use the flake's own build.
           package = pkgs.noctalia;
+          # For `brightness.enable_ddcutil` in noctalia-config.toml.
+          extraPackages = [ pkgs.ddcutil ];
           systemd.enable = true;
           settings = lib.recursiveUpdate (fromTOML (builtins.readFile ./noctalia-config.toml)) {
             shell.avatar_path = "${config.home.homeDirectory}/.face";
