@@ -3,10 +3,10 @@
     {
       final,
       prev,
-      buildBashTool,
+      buildIdrisTool,
     }:
     {
-      noctalia-theme-sync = buildBashTool {
+      noctalia-theme-sync = buildIdrisTool {
         pname = "noctalia-theme-sync";
         # From `final`, because overlays compose in name order and
         # xsettings-theme's comes after this one.
@@ -14,8 +14,6 @@
           final.coreutils
           final.dbus
           final.dconf
-          final.gawk
-          final.gnugrep
           final.noctalia
           final.xsettings-theme
         ];

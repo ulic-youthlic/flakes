@@ -1,0 +1,5 @@
+package noctalia-theme-sync
+version = 0.1.0
+sourcedir = "src"
+main = Main
+executable = noctalia-theme-sync
