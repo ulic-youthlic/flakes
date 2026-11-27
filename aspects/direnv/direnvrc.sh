@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 : "${XDG_CACHE_HOME:=$HOME/.cache}"
 declare -A direnv_layout_dirs
 function direnv_layout_dir() {

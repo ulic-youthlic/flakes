@@ -9,6 +9,5 @@ buildGoTool {
   meta = {
     description = "Local WebDAV CORS proxy";
     platforms = lib.platforms.unix;
-    mainProgram = "webdav-proxy";
   };
 }

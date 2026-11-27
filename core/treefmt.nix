@@ -5,8 +5,9 @@
     treefmt.programs = {
       goimports.enable = true;
       rustfmt.enable = true;
-      # Finds scripts/*.sh by extension, plus .envrc.
+      # shfmt and shellcheck select files by name: *.sh, *.bash and .envrc.
       shfmt.enable = true;
+      shellcheck.enable = true;
       nixfmt = {
         enable = true;
         excludes = [ "_sources/*.nix" ];

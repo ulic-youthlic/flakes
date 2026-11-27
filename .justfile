@@ -28,7 +28,7 @@ updatePkgs:
 # Format Go sources and organize imports.
 [group('go')]
 go-fmt:
-    goimports -w go-modules
+    goimports -w cmd
 
 # Run the default golangci-lint checks.
 [group('go')]
@@ -79,15 +79,15 @@ rust-lint:
 rust-test:
     cargo test --workspace
 
-# Format every script under ./scripts.
+# Format every shell script with treefmt's shfmt.
 [group('bash')]
 bash-fmt:
-    shfmt -s -i 2 -w scripts
+    nix fmt -- --formatters shfmt
 
-# Shellcheck every script under ./scripts.
+# Lint every shell script with treefmt's shellcheck.
 [group('bash')]
 bash-lint:
-    shellcheck -s bash scripts/*.sh
+    nix fmt -- --formatters shellcheck
 
 # Build a local NixOS specialisation without activating it.
 [group('system')]
