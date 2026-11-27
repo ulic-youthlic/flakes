@@ -1,5 +1,30 @@
-{ denOverlay, ... }:
+{ inputs, denOverlay, ... }:
 {
+  # nixpkgs' recipes, built from the Idris2 and LSP-lib commits that
+  # idris2-lsp's flake.lock pins, because idris2-lsp only builds against those.
+  den.overlays.idris2 =
+    { final, prev }:
+    let
+      lock = final.lib.importJSON "${inputs.idris2-lsp}/flake.lock";
+      locked = name: builtins.fetchTree lock.nodes.${lock.nodes.root.inputs.${name}}.locked;
+      sources = {
+        Idris2 = locked "idris";
+        LSP-lib = locked "lspLib";
+        idris2-lsp = inputs.idris2-lsp;
+      };
+      # The recipes fetch each of these repositories with one call.
+      fetchFromGitHub = { repo, ... }: sources.${repo};
+      date = inputs.idris2-lsp.lastModifiedDate;
+    in
+    {
+      idris2 = prev.idris2.override { inherit fetchFromGitHub; };
+      idris2Packages = prev.idris2Packages // {
+        idris2Lsp = (prev.idris2Packages.idris2Lsp.override { inherit fetchFromGitHub; }).overrideAttrs {
+          version = "${builtins.substring 0 4 date}-${builtins.substring 4 2 date}-${builtins.substring 6 2 date}";
+        };
+      };
+    };
+
   # Builds idris/<pname>/<pname>.ipkg.
   den.overlays.buildIdrisTool = denOverlay.lib.inject (
     { final }:

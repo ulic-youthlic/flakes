@@ -198,5 +198,14 @@
         flake-parts.follows = "flake-parts";
       };
     };
+
+    # Source only: overlays/idris.nix takes the matching Idris2 and LSP-lib
+    # commits from its flake.lock.
+    idris2-lsp = {
+      type = "github";
+      owner = "idris-community";
+      repo = "idris2-lsp";
+      flake = false;
+    };
   };
 }
