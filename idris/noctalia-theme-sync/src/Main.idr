@@ -4,8 +4,8 @@ module Main
 
 import Data.List1
 import Data.String
+import Script.File
 import System
-import System.Errno
 import System.File
 
 %default total
@@ -84,12 +84,9 @@ fileLines text =
   let parts = split (== '\n') text
   in if last parts == "" then init parts else forget parts
 
-%foreign "C:rename,libc 6"
-prim__rename : String -> String -> PrimIO Int32
-
-||| Replaces `path` through a temporary file with the same mode, as
-||| `gawk -i inplace` did, so KConfig never reads a half-written file. The PID
-||| keeps the started and theme_mode_changed hooks from sharing the file.
+||| Replaces `path` atomically, so KConfig never reads a half-written file. The
+||| PID keeps the started and theme_mode_changed hooks from sharing a temporary
+||| file.
 covering
 replaceFile : (path : String) -> (text : String) -> IO ()
 replaceFile path text = do
@@ -97,9 +94,9 @@ replaceFile path text = do
   Right () <- writeFile tmp text
     | Left err => die "noctalia-theme-sync: cannot write \{tmp}: \{show err}"
   mustRun ["chmod", "--reference=\{path}", tmp]
-  renamed <- primIO (prim__rename tmp path)
-  when (renamed /= 0) $
-    die "noctalia-theme-sync: cannot rename \{tmp}: \{strerror !getErrno}"
+  Right () <- rename tmp path
+    | Left err => die "noctalia-theme-sync: cannot rename \{tmp}: \{show err}"
+  pure ()
 
 covering
 dropKdeColorGroups : (path : String) -> IO ()

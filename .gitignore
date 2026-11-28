@@ -4,3 +4,4 @@ result-*
 target
 /.envrc.local
 /idris/**/build/
+/idris/.packages/

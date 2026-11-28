@@ -28,9 +28,26 @@
       };
     };
 
-  # Builds idris/<pname>/<pname>.ipkg.
+  # Builds idris/<pname>/<pname>.ipkg, with idris/script-lib available to it.
   den.overlays.buildIdrisTool = denOverlay.lib.inject (
     { final }:
+    let
+      inherit (final) lib;
+      sourceOf =
+        dir:
+        lib.fileset.toSource {
+          root = dir;
+          fileset = dir;
+        };
+      scriptLib =
+        (final.idris2Packages.buildIdris {
+          ipkgName = "script-lib";
+          version = "0.1.0";
+          src = sourceOf ../idris/script-lib;
+          idrisLibraries = [ ];
+        }).library
+          { };
+    in
     {
       pname,
       version ? "0.1.0",
@@ -40,8 +57,6 @@
       ...
     }@args:
     let
-      inherit (final) lib;
-      dir = ../idris + "/${pname}";
       package = final.idris2Packages.buildIdris (
         removeAttrs args [
           "pname"
@@ -49,12 +64,10 @@
           "meta"
         ]
         // {
-          inherit version idrisLibraries;
+          inherit version;
+          idrisLibraries = [ scriptLib ] ++ idrisLibraries;
           ipkgName = pname;
-          src = lib.fileset.toSource {
-            root = dir;
-            fileset = dir;
-          };
+          src = sourceOf (../idris + "/${pname}");
         }
       );
     in

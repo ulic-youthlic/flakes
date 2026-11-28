@@ -89,19 +89,18 @@ bash-fmt:
 bash-lint:
     nix fmt -- --formatters shellcheck
 
-# Type-check every Idris package.
+# Install idris/script-lib under idris/.packages, then type-check the tools.
 [group('idris')]
 idris-check:
     #!/usr/bin/env bash
     set -euo pipefail
-    shopt -s nullglob
-    ipkgs=(idris/*/*.ipkg)
-    if ((${#ipkgs[@]} == 0)); then
-        echo "No Idris packages yet."
-        exit 0
-    fi
-    for ipkg in "${ipkgs[@]}"; do
-        (cd "$(dirname "$ipkg")" && idris2 --typecheck "$(basename "$ipkg")")
+    cd idris/script-lib
+    IDRIS2_PREFIX={{ quote(FLAKE_HOME / "idris/.packages") }} idris2 --install-with-src script-lib.ipkg
+    cd ..
+    for ipkg in */*.ipkg; do
+        if [[ $ipkg != script-lib/* ]]; then
+            (cd "$(dirname "$ipkg")" && idris2 --typecheck "$(basename "$ipkg")")
+        fi
     done
 
 # Build a local NixOS specialisation without activating it.

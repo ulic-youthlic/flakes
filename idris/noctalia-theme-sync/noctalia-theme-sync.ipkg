@@ -1,5 +1,6 @@
 package noctalia-theme-sync
 version = 0.1.0
 sourcedir = "src"
+depends = script-lib
 main = Main
 executable = noctalia-theme-sync
