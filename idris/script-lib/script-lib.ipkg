@@ -2,3 +2,5 @@ package script-lib
 version = 0.1.0
 sourcedir = "src"
 modules = Script.File
+        , Script.Process
+        , Script.Time

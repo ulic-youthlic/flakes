@@ -1,0 +1,15 @@
+package btrbk-backup
+version = 0.1.0
+sourcedir = "src"
+depends = contrib, linear, script-lib
+modules = Backup
+        , Config
+        , Disk
+        , Exec
+        , Selection
+        , Snapshot
+        , State
+        , Status
+        , Text
+main = Main
+executable = btrbk-backup

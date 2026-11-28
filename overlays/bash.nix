@@ -10,23 +10,15 @@
       name ? pname,
       runtimeInputs ? [ ],
       runtimeEnv ? null,
-      # Replaces each @token@ in the body.
-      substitutions ? { },
       meta ? { },
     }:
-    let
-      keys = builtins.attrNames substitutions;
-      text = final.lib.replaceStrings (map (k: "@${k}@") keys) (map (
-        k: builtins.toString substitutions.${k}
-      ) keys) (builtins.readFile ../scripts/${pname}.sh);
-    in
     final.writeShellApplication {
       inherit
         name
         runtimeInputs
         runtimeEnv
-        text
         ;
+      text = builtins.readFile ../scripts/${pname}.sh;
       meta = {
         mainProgram = name;
       }

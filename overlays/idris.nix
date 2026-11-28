@@ -29,6 +29,11 @@
     };
 
   # Builds idris/<pname>/<pname>.ipkg, with idris/script-lib available to it.
+  # The wrapper is a derivation of its own, so changing its arguments doesn't
+  # recompile the program, and tests can run `passthru.unwrapped` with their
+  # own commands on PATH. `installCheck` has the attributes, such as
+  # installCheckPhase, of a check of the program itself, which then runs only
+  # when the program changes, not when the wrapper's arguments do.
   den.overlays.buildIdrisTool = denOverlay.lib.inject (
     { final }:
     let
@@ -52,33 +57,66 @@
       pname,
       version ? "0.1.0",
       runtimeInputs ? [ ],
+      makeWrapperArgs ? [ ],
       idrisLibraries ? [ ],
       meta ? { },
+      installCheck ? null,
       ...
     }@args:
     let
-      package = final.idris2Packages.buildIdris (
-        removeAttrs args [
-          "pname"
-          "runtimeInputs"
-          "meta"
+      built =
+        (final.idris2Packages.buildIdris (
+          removeAttrs args [
+            "pname"
+            "runtimeInputs"
+            "makeWrapperArgs"
+            "meta"
+            "installCheck"
+          ]
+          // {
+            inherit version;
+            idrisLibraries = [ scriptLib ] ++ idrisLibraries;
+            ipkgName = pname;
+            src = sourceOf (../idris + "/${pname}");
+          }
+        )).executable;
+      unwrapped =
+        if installCheck == null then
+          built
+        else
+          built.overrideAttrs ({ doInstallCheck = true; } // installCheck);
+      wrapperArgs =
+        lib.optionals (runtimeInputs != [ ]) [
+          "--prefix"
+          "PATH"
+          ":"
+          (lib.makeBinPath runtimeInputs)
         ]
-        // {
-          inherit version;
-          idrisLibraries = [ scriptLib ] ++ idrisLibraries;
-          ipkgName = pname;
-          src = sourceOf (../idris + "/${pname}");
-        }
-      );
-    in
-    package.executable.overrideAttrs {
-      postFixup = lib.optionalString (runtimeInputs != [ ]) ''
-        wrapProgram $out/bin/${pname} --prefix PATH : ${lib.makeBinPath runtimeInputs}
-      '';
-      meta = {
+        ++ makeWrapperArgs;
+      meta' = {
         mainProgram = pname;
       }
       // meta;
-    }
+    in
+    if wrapperArgs == [ ] then
+      unwrapped.overrideAttrs (old: {
+        meta = meta';
+        passthru = (old.passthru or { }) // {
+          inherit unwrapped;
+        };
+      })
+    else
+      final.stdenv.mkDerivation {
+        inherit pname version;
+        dontUnpack = true;
+        nativeBuildInputs = [ final.makeBinaryWrapper ];
+        installPhase = ''
+          runHook preInstall
+          makeBinaryWrapper ${unwrapped}/bin/${pname} $out/bin/${pname} ${lib.escapeShellArgs wrapperArgs}
+          runHook postInstall
+        '';
+        passthru = { inherit unwrapped; };
+        meta = meta';
+      }
   );
 }

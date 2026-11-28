@@ -3,9 +3,9 @@
     {
       final,
       prev,
-      buildBashTool,
+      buildIdrisTool,
     }:
     {
-      btrbk-backup = prev.callPackage ./_package.nix { inherit buildBashTool; };
+      btrbk-backup = prev.callPackage ./_package.nix { inherit buildIdrisTool; };
     };
 }
