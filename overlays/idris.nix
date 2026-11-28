@@ -21,6 +21,9 @@
       idris2Packages = prev.idris2Packages // {
         idris2Lsp = (prev.idris2Packages.idris2Lsp.override { inherit fetchFromGitHub; }).overrideAttrs {
           version = "${builtins.substring 0 4 date}-${builtins.substring 4 2 date}-${builtins.substring 6 2 date}";
+          # src changes through the fetchFromGitHub override, which this check
+          # can't see.
+          __intentionallyOverridingVersion = true;
         };
       };
     };
