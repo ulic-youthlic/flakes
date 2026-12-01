@@ -6,7 +6,6 @@ modules = Backup
         , Config
         , Disk
         , Exec
-        , Selection
         , Snapshot
         , State
         , Status

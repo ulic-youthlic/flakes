@@ -24,20 +24,13 @@ usage = """
   usage: btrbk-backup [run] [--scrub | --no-scrub]
          btrbk-backup status | open | close
 
-    run     unlock and mount the backup disk, run btrbk, scrub the disk when
-            a scrub is due, then unmount and lock it again (the default);
-            a disk that it mounts is visible to it alone
+    run     back up to the disk, and scrub it when due (the default)
     status  show when the last complete backup was, and the state of the disk
     open    unlock and mount the disk, and leave it mounted, to restore files
     close   unmount and lock the disk
 
-  Ctrl-C, Ctrl-\\ or SIGTERM stops a run, which then closes the disk. A SIGINT
-  sent to btrbk-backup alone, rather than to its process group, is lost while
-  btrbk or a scrub runs.
-
-  Exit status: 0 on success, 1 on failure or an overdue backup, 2 for a usage
-  or configuration error, 3 when another btrbk-backup runs, and 128 + n when
-  stopped by signal n.
+  `man btrbk-backup` tells what it assumes, how to restore, and what to do
+  when something fails.
   """
 
 ||| A later --config overrides an earlier one, which the Nix wrapper passes.
@@ -92,20 +85,14 @@ delivered = do
   fflush stdout
   pure (not !(fileError stdout) && not !(fileError stderr))
 
-||| Runs a command that changes the disk: as root, with SIGINT, SIGQUIT,
-||| SIGTERM, SIGHUP and SIGPIPE collected rather than fatal, so cleanup still
-||| runs, and holding the lock.
+||| Runs a command that changes the disk: as root, holding the lock, with the
+||| signals that stop it collected, so that cleanup still runs.
 covering
 privileged : Config -> (summary : Bool) -> L IO Outcome -> IO ()
 privileged cfg summary act = do
   when (!effectiveUserId /= 0) $ do
     say "run as root: sudo btrbk-backup"
     exit 1
-  case !(resolvedApart cfg) of
-    [] => pure ()
-    errs => do
-      for_ errs $ \err => say "configuration: \{err}"
-      exit 2
   -- The Chez runtime ignores SIGPIPE, which children would inherit, breaking
   -- btrbk's `btrfs send | btrfs receive` pipes. Collected, children start with
   -- the default action, and a closed output pipe stops a run like SIGTERM.
@@ -131,9 +118,7 @@ privileged cfg summary act = do
   exit $ case outcome.signal <|> unreported of
     Just sig => 128 + sig
     Nothing =>
-      if any (\line => not line.ok && line.label == configLabel) outcome.lines then 2
-      else if all ok outcome.lines && sent then 0
-      else 1
+      if all ok outcome.lines && sent then 0 else 1
 
 covering
 main : IO ()
@@ -151,9 +136,9 @@ main = do
   case action of
     Help => putStrLn usage
     ShowStatus => do
-      health <- status cfg
+      healthy <- status cfg
       sent <- delivered
-      exit (if health.misconfigured then 2 else if health.healthy && sent then 0 else 1)
+      exit (if healthy && sent then 0 else 1)
     Run when => privileged cfg True (backup cfg when)
     Open => privileged cfg False (openDisk cfg)
     Close => privileged cfg False (closeDisk cfg)

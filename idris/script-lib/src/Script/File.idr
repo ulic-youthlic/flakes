@@ -108,11 +108,10 @@ prim__write : Int -> Buffer -> Bits64 -> PrimIO Int64
 prim__fsync : Int -> PrimIO Int
 
 ||| Creates `path` with `contents` and `mode`, whatever the umask, modified at
-||| `modified`, in seconds since the epoch, if given, else now. Fails with
-||| FileExists if anything is there, even a dangling symlink, and writes and
-||| sets the mode and time through the descriptor it created, so it never
-||| changes another file. The file is on disk when it returns, though its
-||| directory entry is only once the directory is synced.
+||| `modified`, in seconds since the epoch, or now. Fails with FileExists if
+||| anything is there, even a dangling symlink, and never changes another
+||| file. The file is on disk when it returns; its directory entry is only
+||| once the directory is synced.
 export
 createNew : HasIO io => (path : String) -> (contents : String) -> (mode : Int) ->
             (modified : Maybe Integer) -> io (Either FileError ())
@@ -176,9 +175,8 @@ prim__umask : Int -> PrimIO Int
 %foreign "C:mkdir, libc 6"
 prim__mkdir : String -> Int -> PrimIO Int
 
-||| Creates the directory `path` with `mode`, whatever the umask, so that it
-||| never has another, as it would until a chmod(2) after mkdir(2). Fails with
-||| FileExists if anything is there.
+||| Creates the directory `path` with `mode` from the start, whatever the
+||| umask. Fails with FileExists if anything is there.
 export
 createDirectory : HasIO io => (path : String) -> (mode : Int) -> io (Either FileError ())
 createDirectory path mode = do
@@ -200,8 +198,6 @@ record FileStatus where
   owner : Int
   ||| Seconds since the epoch.
   modified : Integer
-  ||| The ID of the mount that holds the file, as in /proc/self/mountinfo.
-  mountId : Integer
 
 %foreign "C:statx, libc 6"
 prim__statx : Int -> String -> Int -> Int -> Buffer -> PrimIO Int
@@ -211,19 +207,13 @@ statusAt dir path flags = do
   -- struct statx
   Just buf <- newBuffer 256
     | Nothing => pure (Left (GenericFileError 12)) -- ENOMEM
-  -- STATX_TYPE | STATX_UID | STATX_MTIME | STATX_MNT_ID
-  0 <- primIO (prim__statx dir path flags 0x1049 buf)
+  -- STATX_TYPE | STATX_UID | STATX_MTIME
+  0 <- primIO (prim__statx dir path flags 0x49 buf)
     | _ => returnError
-  mask <- getBits32 buf 0
   owner <- getBits32 buf 20
   mode <- getBits16 buf 28
   modified <- getInt64 buf 112
-  mountId <- getBits64 buf 144
-  -- Linux before 5.8 doesn't report the mount.
-  if (cast {to = Integer} mask `div` 0x1000) `mod` 2 == 0
-    then pure (Left (GenericFileError 95)) -- EOPNOTSUPP
-    else pure $ Right $
-      MkFileStatus (kind (cast mode `div` 0o10000)) (cast owner) (cast modified) (cast mountId)
+  pure (Right (MkFileStatus (kind (cast mode `div` 0o10000)) (cast owner) (cast modified)))
   where
     ||| From the S_IFMT bits.
     kind : Integer -> FileKind
@@ -306,57 +296,14 @@ readRegular path = do
       ignore $ primIO (prim__close fd)
       pure res
 
-||| The IDs of a mount: the one /proc/self/mountinfo lists, which a later mount
-||| can take once this one is gone, and one that is never reused.
-public export
-record MountIds where
-  constructor MkMountIds
-  listed : Integer
-  unique : Integer
-
-||| The IDs of the mount that holds the file open as `fd`. The unique ID needs
-||| Linux 6.8 or later.
-idsOf : HasIO io => (fd : Int) -> io (Either FileError MountIds)
-idsOf fd = do
-  -- AT_EMPTY_PATH: the descriptor's own file
-  listed <- statusAt fd "" 0x1000
-  unique <- uniqueId
-  pure [| MkMountIds ((.mountId) <$> listed) unique |]
-  where
-    uniqueId : io (Either FileError Integer)
-    uniqueId = do
-      Just buf <- newBuffer 256
-        | Nothing => pure (Left (GenericFileError 12)) -- ENOMEM
-      -- STATX_MNT_ID_UNIQUE
-      0 <- primIO (prim__statx fd "" 0x1000 0x4000 buf)
-        | _ => returnError
-      mask <- getBits32 buf 0
-      if (cast {to = Integer} mask `div` 0x4000) `mod` 2 == 0
-        then pure (Left (GenericFileError 95)) -- EOPNOTSUPP
-        else Right . cast <$> getBits64 buf 144
-
-||| The IDs of the mount that holds `path`, following a final symlink. Both
-||| come from one open of the path, so they are of the same mount.
-export
-mountIds : HasIO io => (path : String) -> io (Either FileError MountIds)
-mountIds path = do
-  -- O_PATH | O_CLOEXEC, which needs no permission on the file
-  fd <- primIO (prim__open path 2621440 0)
-  if fd < 0 then returnError else do
-    ids <- idsOf fd
-    ignore $ primIO (prim__close fd)
-    pure ids
 
 %foreign "C:geteuid, libc 6"
 prim__geteuid : PrimIO Int
 
 ||| Opens `path`, creating it if needed, and takes an exclusive flock(2) on it
-||| without waiting. Returns False when another process holds the lock. An
-||| existing file must be this user's own regular file, so that a symlink or
-||| FIFO planted there can't redirect or block it; its mode becomes 0600, as
-||| any process that can open it can take the lock. The lock lasts until the
-||| process and the commands it started, which inherit the descriptor, have
-||| exited.
+||| without waiting; False when another process holds it. An existing file
+||| must be this user's own regular file, and its mode becomes 0600. The lock
+||| lasts until the process and the commands it started have exited.
 export
 tryLock : HasIO io => (path : String) -> io (Either String Bool)
 tryLock path = do

@@ -21,16 +21,12 @@ period s =
   else if s < 2 * day then plural (s `div` 3600) "hour"
   else plural (s `div` day) "day"
 
-||| How long ago something happened, `seconds` before now.
+||| How long ago something happened, `seconds` before now. Under a minute,
+||| or in the future, is "just now".
 export
 ago : (seconds : Integer) -> String
 ago s = if s < 60 then "just now" else "\{period s} ago"
 
-||| A record's time `seconds` after now, which means that the clock has gone
-||| back since it was made.
-export
-ahead : (seconds : Integer) -> String
-ahead s = "unknown; the record is \{if s < 60 then "under a minute" else period s} in the future"
 
 export
 duration : (seconds : Integer) -> String

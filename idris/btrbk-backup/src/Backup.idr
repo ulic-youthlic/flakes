@@ -13,7 +13,6 @@ import Exec
 import Script.File
 import Script.Process
 import Script.Time
-import Selection
 import Snapshot
 import State
 import System
@@ -38,24 +37,12 @@ public export
 record Outcome where
   constructor MkOutcome
   lines : List Line
-  ||| The SIGINT, SIGTERM or SIGHUP that stopped it.
   signal : Maybe Int
 
 closingLine : Closing -> Line
 closingLine c = MkLine "disk" c.ok c.note
 
-||| The label of a line that reports an error in the configuration, which
-||| makes the command exit 2.
-export
-configLabel : String
-configLabel = "configuration"
-
-configuration : String -> Line
-configuration = MkLine configLabel False
-
-||| The modification time of a stamp file, which is all it records, or Nothing
-||| when there is none. statx needs no permission on the file, doesn't follow
-||| a symlink, and doesn't open the file, which would block on a FIFO.
+||| The time of a stamp file, which records nothing else.
 covering
 stampTime : String -> IO (Either String (Maybe Integer))
 stampTime path = do
@@ -66,7 +53,6 @@ stampTime path = do
     Regular => Right (Just status.modified)
     _ => Left "\{path} isn't a regular file"
 
-||| A local record's time and lines, or Nothing when there is none.
 covering
 readRecord : String -> IO (Either String (Maybe (Integer, List String)))
 readRecord path = do
@@ -81,10 +67,8 @@ readRecord path = do
 backupRecord : Config -> String
 backupRecord cfg = "\{cfg.stateDir}/last-backup"
 
-||| What a backup is for, which its record holds: a backup to another disk or
-||| target, from another volume or snapshot directory, or of other subvolumes,
-||| such as before one was added, isn't one for the current settings. `run`
-||| checks that btrbk backs up exactly these, and `status` that it still would.
+||| The settings that a backup record holds. A record for other settings
+||| doesn't count.
 backupIdentity : Config -> List String
 backupIdentity cfg =
   [ "device \{cfg.device}", "target \{cfg.target}", "volume \{cfg.volume}"
@@ -92,19 +76,17 @@ backupIdentity cfg =
   ]
     ++ map ("subvolume " ++) cfg.subvolumes
 
-||| A local copy of the disk's record of a scrub that found uncorrectable
-||| errors, so that `status` reports it while the disk is closed. It names the
-||| disk, as a new disk starts afresh.
+||| A local copy of the disk's failed-scrub record, for `status` while the
+||| disk is closed. It names the disk, so that a new disk starts afresh.
 localScrubFailure : Config -> String
 localScrubFailure cfg = "\{cfg.stateDir}/scrub-failed"
 
 scrubIdentity : Config -> List String
 scrubIdentity cfg = ["device \{cfg.device}"]
 
-||| Made before a scrub starts, and removed once its result is recorded, so
-||| that a scrub whose result was lost, as to a power failure, or that ended
-||| without one, as when stopped, leaves the disk's health unknown. btrfs
-||| reports a stopped scrub alike, whatever it found until then.
+||| Exists from a scrub's start until its result is recorded, so that a scrub
+||| whose result was lost, or that was stopped, leaves the disk's health
+||| unknown. btrfs reports a stopped scrub alike, whatever it found.
 localScrubRunning : Config -> String
 localScrubRunning cfg = "\{cfg.stateDir}/scrub-running"
 
@@ -131,7 +113,8 @@ lastBackup cfg = do
     Nothing => NoBackup
     Just (t, identity) => if identity == backupIdentity cfg then BackupAt t else OtherSettings
 
-||| When the local record at `path` was made for the configured disk.
+||| The time of the local record at `path`, or Nothing when there is none, or
+||| it names another disk.
 covering
 localRecord : Config -> (path : String) -> IO (Either String (Maybe Integer))
 localRecord cfg path = do
@@ -141,29 +124,25 @@ localRecord cfg path = do
     Just (t, identity) => if identity == scrubIdentity cfg then Just t else Nothing
     Nothing => Nothing
 
-||| When a scrub of the configured disk found uncorrectable errors, by the
-||| local copy of its record.
 export
 covering
 localFailure : Config -> IO (Either String (Maybe Integer))
 localFailure cfg = localRecord cfg (localScrubFailure cfg)
 
-||| What the last scrub found, and when it ran, or when one started whose
-||| result isn't recorded.
+||| What the last scrub found, with when it ran. Unfinished has when a scrub
+||| whose result isn't recorded started.
 public export
 data ScrubRecord = NoScrub | Clean Integer | Unfinished Integer | Uncorrectable Integer
 
-||| What the local records tell of the disk's scrubs, which is all `status`
-||| knows of them while the disk is closed: a failure, or a scrub without a
-||| recorded result.
+||| The local records, all that `status` knows while the disk is closed: a
+||| failure, or a scrub without a recorded result.
 export
 covering
 localScrub : Config -> IO (Either String ScrubRecord)
 localScrub cfg = do
-  -- The record of the scrub running first: `scrub` removes it only after it
-  -- has recorded a failure, or removed the records of earlier ones, so when
-  -- it is gone, the failure record read next is current, though a scrub ends
-  -- meanwhile.
+  -- The running record first: `scrub` removes it only after it has recorded
+  -- a failure, or cleared earlier ones, so once it is gone, the failure
+  -- record read next is current, though a scrub ends meanwhile.
   Right running <- localRecord cfg (localScrubRunning cfg)
     | Left err => pure (Left err)
   Right failed <- localFailure cfg
@@ -174,9 +153,7 @@ localScrub cfg = do
     (Nothing, Nothing) => NoScrub
 
 ||| What the last scrub found, by the disk's records and the local ones. A
-||| failure stays on record until a clean scrub removes it, whatever the times
-||| of the records, which a clock set back would put out of order, so that
-||| later runs and `status` keep reporting it.
+||| failure record wins until a clean scrub removes it, whatever the times.
 export
 covering
 lastScrub : Config -> IO (Either String ScrubRecord)
@@ -192,9 +169,8 @@ lastScrub cfg = do
     (Nothing, NoScrub, Just c) => Clean c
     (Nothing, _, _) => local
 
-||| Creates a directory whose parent exists, or checks that it is one. True
-||| when it created it. With a mode, the directory has it from the start,
-||| whatever the umask; else the one the umask leaves.
+||| Creates `dir`, or checks that it is a directory; True when it created it.
+||| A mode applies whatever the umask.
 ensureDir : (mode : Maybe Int) -> String -> IO (Either String Bool)
 ensureDir mode dir = do
   Left err <- maybe (createDir dir) (createDirectory dir) mode
@@ -208,14 +184,11 @@ ensureDir mode dir = do
         _ => Left "\{dir} exists, but isn't a directory"
     _ => pure (Left "cannot create \{dir}: \{show err}")
 
-||| Creates the state directory if needed, with a mode that lets `status` read
-||| it as any user, whatever umask root has under sudo. It has it from the
-||| start, as an existing directory keeps its own, which may be shared: one
-||| that a crash left with another mode would keep that.
+||| Readable by `status` as any user, whatever umask root has under sudo. The
+||| mode is set at creation, as an existing directory keeps its own.
 ensureStateDir : Config -> IO (Either String ())
 ensureStateDir cfg = map (const ()) <$> ensureDir (Just 0o755) cfg.stateDir
 
-||| Removes a file, if there is one.
 removeIfThere : String -> IO (Either String ())
 removeIfThere file = do
   Left err <- removeFile file
@@ -224,8 +197,6 @@ removeIfThere file = do
     FileNotFound => pure (Right ())
     _ => pure (Left "cannot remove \{file}: \{show err}")
 
-||| Removes a record, if there is one, and syncs its directory, so that the
-||| removal survives a crash.
 removeRecord : String -> IO (Either String ())
 removeRecord path = do
   Right () <- removeIfThere path
@@ -236,12 +207,9 @@ removeRecord path = do
     FileNotFound => Right ()
     _ => Left "cannot sync \{parentDir path}: \{show err}"
 
-||| Replaces a record with one that holds `contents`, modified now, or at
-||| `time`, in seconds since the epoch. The new file is created beside it,
-||| which follows no symlink the disk could hold, then renamed over it, so the
-||| old one stays until the new one is complete. Its mode lets `status` read it
-||| as any user, whatever umask root has under sudo. Both the file and the
-||| rename are synced, so a record reported as written survives a crash.
+||| Atomically replaces the record at `path` with one that holds `contents`,
+||| modified at `time`, in seconds since the epoch, or now. Any user can read
+||| it, and a record reported as written survives a crash.
 stamp : (time : Maybe Integer) -> (contents : List String) -> String -> IO (Either String ())
 stamp time contents path = do
   let new = "\{path}.new"
@@ -257,48 +225,8 @@ stamp time contents path = do
 
 data Transfer = Complete | Partial | Aborted
 
-||| Checks that btrbk would back up exactly what btrbk-backup checks and
-||| records: each subvolume, under btrbk's default snapshot name, to the
-||| target, and nothing else. btrbk's filter also matches volumes and
-||| subvolumes, and then selects all of their targets, so a configuration whose
-||| volume lies inside the target would select other targets as well. A
-||| filter that selects nothing, which btrbk exits 2 for, other sends, or
-||| missing ones, are errors in btrbk's configuration.
-|||
-||| Unless it's a dry run, btrbk takes the lock file that its configuration
-||| may name, as it would to run, and exits 3 when it can't: it can't open
-||| it, another btrbk runs, or the lock file is btrbk-backup's own, under any
-||| name, which it holds. A dry run opens nothing, and lists all the same.
-export
-covering
-selection : Config -> (dryRun : Bool) -> IO (Either (List Line) ())
-selection cfg dryRun = do
-  Right text <- readFile cfg.btrbkConfig
-    | Left err => pure (Left [MkLine "target" False "cannot read \{cfg.btrbkConfig}: \{show err}"])
-  [] <- pure (wildcards text)
-    | wild => pure $ Left $ map
-      (\line => configuration "btrbk's configuration has a wildcard source, and btrbk-backup needs each by name: \{line}")
-      wild
-  res <- commandOutput $
-    ["btrbk", "-c", cfg.btrbkConfig] ++ (if dryRun then ["--dry-run"] else [])
-      ++ ["--format=raw", "list", "config", cfg.target]
-  pure $ case res of
-    Right (Exited 0, text) => case sends text of
-      Nothing => Left [MkLine "target" False "cannot read the output of `btrbk list config`"]
-      Just ss => case differences cfg ss of
-        [] => Right ()
-        diffs => Left (map configuration diffs)
-    Right (Exited 2, _) =>
-      Left [configuration "btrbk list exited with status 2, as its configuration has an error, or no target \{cfg.target}; see its output above"]
-    Right (Exited 3, _) => Left [MkLine "target" False
-      "btrbk can't take its lock file (see its output above): it can't open it, another btrbk is running, or it's btrbk-backup's own, \{cfg.lockFile}"]
-    Right (ended, _) => Left [MkLine "target" False "\{fromMaybe "" (failure "btrbk list" (Right ended))}; see its output above"]
-    Left err => Left [MkLine "target" False (fromMaybe "" (failure "btrbk list" (Left err)))]
-
-||| Limited to the target that passed the checks, if btrbk's configuration has
-||| others. btrbk exits 2 when it has no such target. The override names the
-||| snapshots in the format that Snapshot reads, whatever the configuration
-||| sets in any section, as btrbk looks up an override before them.
+||| The override names the snapshots in the format that Snapshot reads,
+||| whatever the configuration sets.
 runBtrbk : Config -> IO (Line, Transfer)
 runBtrbk cfg = do
   say "running btrbk"
@@ -310,8 +238,7 @@ runBtrbk cfg = do
     Right (Exited 10) => (MkLine "btrbk" False "some subvolumes failed; see btrbk's output above", Partial)
     _ => (MkLine "btrbk" False "\{fromMaybe "" (failure "btrbk" res)}; see its output above", Aborted)
 
-||| The `key: value` lines of `btrfs subvolume show`, such as UUID, Received
-||| UUID and Flags.
+||| The `key: value` lines of `btrfs subvolume show`.
 covering
 subvolumeInfo : (path : String) -> IO (Either String (List (String, String)))
 subvolumeInfo path = do
@@ -326,10 +253,9 @@ subvolumeInfo path = do
       _ ::: [] => Nothing
       key ::: rest => Just (trim key, trim (joinBy ":" rest))
 
-||| Checks that `copy` is a complete receive of `snapshot`: read-only, and
-||| with the UUID that send gave it, which is the snapshot's received UUID if
-||| it has one, else its own. A name alone could be an interrupted receive, or
-||| any directory.
+||| Checks that `copy` is a complete receive of `snapshot`, as a name alone
+||| could be an interrupted receive: read-only, with the snapshot's received
+||| UUID as its own, or else the snapshot's UUID.
 covering
 received : (snapshot : String) -> (copy : String) -> IO (Either String ())
 received snapshot copy = do
@@ -372,17 +298,9 @@ recoveryPoint cfg = do
         maybe (Left "there are no subvolumes") Right (head' (sortBy (comparing (.taken)) snapshots))
     (missing, _) => pure (Left "the newest snapshots of \{joinBy ", " missing} aren't on the disk")
   where
-    ||| The copy itself must be on the disk, as `btrfs subvolume show` follows
-    ||| a symlink, and would show a copy on any disk mounted below.
     check : Snapshot -> IO (Either String ())
-    check s = do
-      let copy = "\{cfg.target}/\{s.name}"
-      Right () <- directoryOnDisk cfg copy
-        | Left err => pure (Left err)
-      received "\{cfg.snapshotDir}/\{s.name}" copy
+    check s = received "\{cfg.snapshotDir}/\{s.name}" "\{cfg.target}/\{s.name}"
 
-||| Records the backup for `status`, if each subvolume's newest snapshot
-||| reached the disk.
 covering
 recordBackup : Config -> IO Line
 recordBackup cfg = do
@@ -396,8 +314,7 @@ recordBackup cfg = do
     | Left err => pure (MkLine "record" False "cannot record the backup for status: \{err}")
   pure (MkLine "record" True "a backup as of \{snapshot.taken}")
 
-||| Records locally that a scrub of the disk found uncorrectable errors, now
-||| or at `time`.
+||| Records locally a failed scrub, at `time` or now.
 recordLocally : Config -> (time : Maybe Integer) -> IO (Either String ())
 recordLocally cfg time = do
   Right () <- ensureStateDir cfg
@@ -405,9 +322,7 @@ recordLocally cfg time = do
   stamp time (scrubIdentity cfg) (localScrubFailure cfg)
 
 ||| btrfs scrub exits 0 also when it corrected errors, and 3 when some were
-||| uncorrectable. A failure is also recorded locally, for `status` to report
-||| while the disk is closed. Until the result is recorded, the local record
-||| of the scrub running stays, and if it can't be made, the scrub is skipped.
+||| uncorrectable.
 covering
 scrub : Config -> IO Line
 scrub cfg = do
@@ -447,23 +362,16 @@ scrub cfg = do
         | Left err => pure (Left err)
       stamp Nothing (scrubIdentity cfg) (localScrubRunning cfg)
 
-||| A scrub whose result isn't recorded, which leaves the disk's health
-||| unknown.
 export
 unfinished : (since : Integer) -> String
-unfinished since =
-  let which = if since < 0 then "at an unknown time" else ago since
-  in "a scrub started \{which} has no recorded result"
+unfinished since = "a scrub started \{ago since} has no recorded result"
 
-||| The failure that a scrub with uncorrectable errors left on record.
 uncorrectable : Config -> (since : Integer) -> Line
-uncorrectable cfg since =
-  let which = if since < 0 then "a scrub" else "the scrub \{ago since}"
-  in MkLine "scrub" False
-       "\{which} found uncorrectable errors; \{scrubErrors cfg False}, and run `sudo btrbk-backup run --scrub` once they are dealt with"
+uncorrectable cfg since = MkLine "scrub" False
+  "the scrub \{ago since} found uncorrectable errors; \{scrubErrors cfg False}, and run `sudo btrbk-backup run --scrub` once they are dealt with"
 
-||| A scrub left out, which still fails the run while the last one found
-||| uncorrectable errors, or one has no recorded result.
+||| A skipped scrub still fails the run while the last one found uncorrectable
+||| errors, or has no recorded result.
 covering
 skipScrub : Config -> (why : String) -> IO Line
 skipScrub cfg why = do
@@ -493,21 +401,17 @@ scrubStep cfg WhenDue = do
     Clean t => if due (now - t) then scrub cfg else pure (notDue (now - t))
     Uncorrectable t => if due (now - t) then scrub cfg else pure (uncorrectable cfg (now - t))
   where
-    -- A record in the future means that the clock has gone back since.
     due : Integer -> Bool
-    due since = since < 0 || since >= cfg.scrubIntervalDays * day
+    due since = since >= cfg.scrubIntervalDays * day
 
     notDue : Integer -> Line
     notDue since = MkLine "scrub" True
       "not due; the last one was \{ago since}, and they run every \{show cfg.scrubIntervalDays} days"
 
-||| Copies the disk's record of a scrub that found uncorrectable errors to the
-||| local one, with its time, when that is missing, as after the state
-||| directory was restored, so that `status` reports it once the disk is
-||| closed. Each command that has the disk mounted does so. A failing line
-||| when that fails, and with `unreadable`, when the records can't be read,
-||| which leaves unknown whether a copy is needed. `run` leaves those to its
-||| scrub step, which reports them, or scrubs.
+||| Copies the disk's failed-scrub record, with its time, to the state
+||| directory when that lacks it, as after it was restored. With `unreadable`,
+||| records that can't be read give a failing line; `run` leaves those to its
+||| scrub step.
 covering
 keepFailureLocally : Config -> (unreadable : Bool) -> IO (List Line)
 keepFailureLocally cfg unreadable = do
@@ -524,8 +428,8 @@ keepFailureLocally cfg unreadable = do
     unknown : String -> IO (List Line)
     unknown why = pure (if unreadable then [MkLine "scrub" False why] else [])
 
-||| Writes what btrbk received to the disk, reporting write errors that would
-||| otherwise surface only at unmount, or not at all for a disk left mounted.
+||| Reports write errors that would otherwise surface only at unmount, or not
+||| at all for a disk left mounted.
 flush : Config -> IO (List Line)
 flush cfg = do
   say "flushing \{cfg.mountPoint}"
@@ -540,43 +444,14 @@ spaceLine cfg = do
   let (text, low) = freeSpace space
   pure (MkLine "space" True (if low then "low, only \{text}" else text))
 
-||| The directories from the mount point down to the target's parent, which
-||| `consistent` puts below the mount point.
-targetParents : Config -> List String
-targetParents cfg =
-  let below = substr (length cfg.mountPoint + 1) (length cfg.target) cfg.target
-  in map (joinBy "/" . (cfg.mountPoint ::)) (drop 1 (inits (init (split (== '/') below))))
-
-||| The steps that need the disk mounted. As the run has a mount namespace of
-||| its own, nothing else can unmount the disk or mount another filesystem in
-||| its place meanwhile. Each signal check is a point where a collected signal
-||| stops the run, before cleanup.
+||| The steps that need the disk mounted. A collected signal stops the run at
+||| each signal check; the caller then closes the disk.
 covering
 work : Config -> ScrubWhen -> IO Outcome
 work cfg when = do
-  -- Before anything is written to the disk, as every mount of it shows the
-  -- backups. Its own mount has the options, but one that it found, or one
-  -- elsewhere, may lack them.
-  Right [] <- exposingMounts cfg []
-    | Right ms => pure (MkOutcome [MkLine "disk" False "not backed up, as it is \{exposure ms}"] Nothing)
-    | Left err => pure (MkOutcome [MkLine "disk" False "not backed up, as \{err}"] Nothing)
-  -- So that btrbk writes to the disk, and the snapshots checked are there.
-  -- Each directory on the way must be one, not a symlink, which could lead
-  -- off the disk, or elsewhere on it, such as to another host's backups,
-  -- whose snapshots btrbk's retention would then delete. The parents first,
-  -- as creating the target would follow a symlink there.
-  Right () <- directories (targetParents cfg)
-    | Left err => pure (MkOutcome [MkLine "target" False err] Nothing)
+  -- btrbk needs the target to exist.
   Right _ <- ensureDir Nothing cfg.target
     | Left err => pure (MkOutcome [MkLine "target" False err] Nothing)
-  Right () <- directoryOnDisk cfg cfg.target
-    | Left err => pure (MkOutcome [MkLine "target" False err] Nothing)
-  -- Again, just before btrbk runs, as its configuration may have changed
-  -- while unlocking waited for a FIDO2 token or a passphrase. Now btrbk
-  -- takes its lock file too, which may be on the disk, as it would to run.
-  Right () <- selection cfg False
-    | Left lines => pure (MkOutcome lines Nothing)
-  -- For a signal since the disk was mounted, before the transfer starts.
   Nothing <- nextCollectedSignal
     | sig => pure (MkOutcome [] sig)
   (btrbk, transfer) <- runBtrbk cfg
@@ -597,27 +472,15 @@ work cfg when = do
     | sig => pure (MkOutcome (sent ++ [scrubbed]) sig)
   space <- spaceLine cfg
   pure (MkOutcome (sent ++ [scrubbed, space]) Nothing)
-  where
-    directories : List String -> IO (Either String ())
-    directories [] = pure (Right ())
-    directories (dir :: dirs) = do
-      Right () <- directoryOnDisk cfg dir
-        | Left err => pure (Left err)
-      directories dirs
 
-||| `run`: backs up to the disk, then closes what this run opened. It works in
-||| a mount namespace of its own, so a disk that it mounts is visible to it and
-||| the commands it runs alone, and that mount ends with the run.
+||| `run`. It works in a mount namespace of its own, so that its mount of the
+||| disk is visible only to it and its commands, and ends with it.
 export
 covering
 backup : Config -> ScrubWhen -> L IO Outcome
 backup cfg when = do
   Right () <- privateMounts
     | Left err => pure (MkOutcome [MkLine "disk" False "cannot get a mount namespace of its own: \{show err}"] Nothing)
-  -- So that a configuration that backs up anything else is refused before
-  -- the disk is opened. It is checked again before btrbk runs.
-  Right () <- liftIO (selection cfg True)
-    | Left lines => pure (MkOutcome lines Nothing)
   Nothing <- nextCollectedSignal
     | sig => pure (MkOutcome [] sig)
   Done u <- unlock cfg
@@ -626,7 +489,7 @@ backup cfg when = do
     | sig => do
       closing <- lock cfg u
       pure (MkOutcome [closingLine closing] sig)
-  Done m <- mount cfg True u
+  Done m <- mount cfg u
     | Failed err u => do
       closing <- lock cfg u
       pure (MkOutcome [MkLine "disk" False err, closingLine closing] Nothing)
@@ -635,9 +498,8 @@ backup cfg when = do
   closing <- close cfg m
   pure ({ lines $= (\ls => kept ++ ls ++ [closingLine closing]) } outcome)
 
-||| `open`: unlocks and mounts the disk, and leaves it so. It says where before
-||| it lets go of the disk, so that when that can't be said, as the output pipe
-||| has closed, or its disk is full, it closes the disk again.
+||| `open`. It says where the disk is mounted before it lets go of the disk,
+||| and closes the disk again when that can't be said.
 export
 covering
 openDisk : Config -> L IO Outcome
@@ -648,7 +510,7 @@ openDisk cfg = do
     | sig => do
       closing <- lock cfg u
       pure (MkOutcome [closingLine closing] sig)
-  Done m <- mount cfg False u
+  Done m <- mount cfg u
     | Failed err u => do
       closing <- lock cfg u
       pure (MkOutcome [MkLine "disk" False err, closingLine closing] Nothing)
@@ -657,30 +519,21 @@ openDisk cfg = do
       closing <- close cfg m
       pure (MkOutcome [closingLine closing] sig)
   kept <- liftIO (keepFailureLocally cfg True)
-  exposed <- liftIO unsafe
   Right () <- tell "mounted on \{cfg.mountPoint}; run `sudo btrbk-backup close` when done"
     | Left err => do
       closing <- close cfg m
       let unsaid = MkLine "disk" False "cannot say where the disk is mounted: \{show err}"
       -- A closed pipe raises SIGPIPE too.
-      pure (MkOutcome (kept ++ exposed ++ [unsaid, closingLine closing]) !nextCollectedSignal)
+      pure (MkOutcome (kept ++ [unsaid, closingLine closing]) !nextCollectedSignal)
   Nothing <- nextCollectedSignal
     | sig => do
       closing <- close cfg m
-      pure (MkOutcome (kept ++ exposed ++ [closingLine closing]) sig)
+      pure (MkOutcome (kept ++ [closingLine closing]) sig)
   keepOpen m
-  pure (MkOutcome (kept ++ exposed) Nothing)
-  where
-    ||| Mounts that this run found, here or elsewhere, may lack the options
-    ||| that it would use.
-    unsafe : IO (List Line)
-    unsafe = do
-      Right ms@(_ :: _) <- exposingMounts cfg []
-        | Right [] => pure []
-        | Left err => pure [MkLine "disk" False err]
-      pure [MkLine "disk" False (exposure ms)]
+  pure (MkOutcome kept Nothing)
 
-||| `close`: unmounts and locks the disk, whoever opened it.
+||| `close`: unmounts and locks the disk, whether `open` or an interrupted
+||| run left it open.
 export
 covering
 closeDisk : Config -> L IO Outcome

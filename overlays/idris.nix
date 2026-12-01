@@ -28,21 +28,22 @@
       };
     };
 
-  # Builds idris/<pname>/<pname>.ipkg, with idris/script-lib available to it.
-  # The wrapper is a derivation of its own, so changing its arguments doesn't
-  # recompile the program, and tests can run `passthru.unwrapped` with their
-  # own commands on PATH. `installCheck` has the attributes, such as
-  # installCheckPhase, of a check of the program itself, which then runs only
-  # when the program changes, not when the wrapper's arguments do.
+  # Builds idris/<pname>/<pname>.ipkg with idris/script-lib. The wrapper is a
+  # derivation of its own, so changing its arguments neither recompiles the
+  # program nor reruns `installCheck`, the attributes of a check of the
+  # program itself. idris/<pname>/<pname>.1.md, in Markdown with lowdown's
+  # man metadata, becomes the man page.
   den.overlays.buildIdrisTool = denOverlay.lib.inject (
     { final }:
     let
       inherit (final) lib;
+      # Without the Markdown, so that editing a manual doesn't recompile the
+      # program, and check it again.
       sourceOf =
         dir:
         lib.fileset.toSource {
           root = dir;
-          fileset = dir;
+          fileset = lib.fileset.difference dir (lib.fileset.fileFilter (file: file.hasExt "md") dir);
         };
       scriptLib =
         (final.idris2Packages.buildIdris {
@@ -97,8 +98,27 @@
         mainProgram = pname;
       }
       // meta;
+      manualSource = ../idris + "/${pname}/${pname}.1.md";
+      manual =
+        if builtins.pathExists manualSource then
+          final.runCommand "${pname}-manual"
+            {
+              nativeBuildInputs = [
+                final.lowdown
+                final.mandoc
+              ];
+            }
+            ''
+              mkdir -p $out/share/man/man1
+              # Without smart typography, which would turn the -- of options
+              # into a dash.
+              lowdown -s -tman --out-no-smarty ${manualSource} -o $out/share/man/man1/${pname}.1
+              mandoc -T lint -W error $out/share/man/man1/${pname}.1
+            ''
+        else
+          null;
     in
-    if wrapperArgs == [ ] then
+    if wrapperArgs == [ ] && manual == null then
       unwrapped.overrideAttrs (old: {
         meta = meta';
         passthru = (old.passthru or { }) // {
@@ -112,10 +132,19 @@
         nativeBuildInputs = [ final.makeBinaryWrapper ];
         installPhase = ''
           runHook preInstall
-          makeBinaryWrapper ${unwrapped}/bin/${pname} $out/bin/${pname} ${lib.escapeShellArgs wrapperArgs}
+          ${
+            if wrapperArgs == [ ] then
+              "mkdir -p $out/bin && ln -s ${unwrapped}/bin/${pname} $out/bin/${pname}"
+            else
+              "makeBinaryWrapper ${unwrapped}/bin/${pname} $out/bin/${pname} ${lib.escapeShellArgs wrapperArgs}"
+          }
+          ${lib.optionalString (manual != null) ''
+            mkdir -p $out/share/man/man1
+            ln -s ${manual}/share/man/man1/${pname}.1 $out/share/man/man1/${pname}.1
+          ''}
           runHook postInstall
         '';
-        passthru = { inherit unwrapped; };
+        passthru = { inherit unwrapped manual; };
         meta = meta';
       }
   );

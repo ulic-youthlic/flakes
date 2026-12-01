@@ -7,7 +7,6 @@ import Data.Maybe
 import Data.String
 import Data.Validated
 import Language.JSON
-import Script.File
 import System.File
 
 %default total
@@ -19,9 +18,6 @@ record Config where
   device : String
   ||| The unlocked disk, /dev/mapper/<name>.
   mapper : String
-  ||| A path that exists only while the mapping comes from the backup disk:
-  ||| udev's /dev/disk/by-id/dm-uuid-CRYPT-LUKS2-<LUKS UUID>-<name> link.
-  mapperId : String
   mountPoint : String
   btrbkConfig : String
   ||| btrbk's target directory on the backup disk.
@@ -32,7 +28,7 @@ record Config where
   snapshotDir : String
   ||| The subvolumes, in the volume's top level.
   subvolumes : List String
-  ||| Where `run` records the last complete backup for `status`.
+  ||| The local records that `status` reads.
   stateDir : String
   lockFile : String
   scrubIntervalDays : Integer
@@ -87,16 +83,16 @@ days _ = Nothing
 
 keys : List String
 keys =
-  [ "device", "mapper", "mapperId", "mountPoint", "btrbkConfig", "target"
+  [ "device", "mapper", "mountPoint", "btrbkConfig", "target"
   , "volume", "snapshotDir", "subvolumes", "stateDir", "lockFile"
   , "scrubIntervalDays", "overdueDays"
   ]
 
-||| Reports every problem at once, rather than only the first.
+||| Reports every problem at once.
 fromObject : List (String, JSON) -> ValidatedL String Config
 fromObject obj =
   [| MkConfig
-       (path "device") (path "mapper") (path "mapperId") (path "mountPoint")
+       (path "device") (path "mapper") (path "mountPoint")
        (path "btrbkConfig") (path "target") (path "volume") (path "snapshotDir")
        (field "subvolumes" "a non-empty list of subvolume names: not . or .., and without /, *, ? or [" subvolumeNames)
        (path "stateDir") (path "lockFile")
@@ -125,13 +121,9 @@ strictlyIn dir path = isPrefixOf "\{dir}/" path
 within : (dir, path : String) -> Bool
 within dir path = path == dir || strictlyIn dir path
 
-||| Checks the settings that depend on each other. The lock file and the state
-||| directory must be outside the mount point: mounting the disk would hide a
-||| lock file below it, so that another run could take a second lock there,
-||| and `status` must read the state with the disk unmounted. The lock file
-||| must be outside the state directory, whose records are replaced by
-||| renaming new files over them, which would give a lock file there a new
-||| inode that another run could lock.
+||| The lock file and the state directory must be outside the mount point,
+||| which the mounted disk hides. The lock file must be outside the state
+||| directory, where renaming a record over it would give it a new inode.
 consistent : Config -> Either (List1 String) Config
 consistent cfg =
   case mapMaybe id checks of
@@ -157,38 +149,3 @@ loadConfig path = do
       Valid cfg => consistent cfg
       Invalid errs => Left errs
     _ => Left (singleton "\{path} must hold a JSON object")
-
-||| `consistent` compares the paths as written, so with mountPoint or stateDir
-||| given through a symlink, the lock file or state directory could still be
-||| inside it, named by the real path. This compares where they lead, as far as
-||| they exist: the path itself, else its parent, which must exist for the tool
-||| to create it. A path that doesn't resolve fails later, where it is used. A
-||| bind mount that shows the same directory elsewhere still goes unnoticed.
-export
-covering
-resolvedApart : Config -> IO (List String)
-resolvedApart cfg = do
-  mount <- resolved cfg.mountPoint
-  lock <- resolved cfg.lockFile
-  state <- resolved cfg.stateDir
-  pure $ catMaybes
-    [ check "lockFile" cfg.lockFile lock "mountPoint" mount
-    , check "stateDir" cfg.stateDir state "mountPoint" mount
-    , check "lockFile" cfg.lockFile lock "stateDir" state
-    ]
-  where
-    resolved : String -> IO (Maybe String)
-    resolved path = do
-      Left FileNotFound <- realPath path
-        | Left _ => pure Nothing
-        | Right real => pure (Just real)
-      Right dir <- realPath (parentDir path)
-        | Left _ => pure Nothing
-      pure (Just (if dir == "/" then "/\{baseName path}" else "\{dir}/\{baseName path}"))
-
-    check : (key, path : String) -> Maybe String -> (outerKey : String) -> Maybe String -> Maybe String
-    check key path real outerKey outer = do
-      real <- real
-      outer <- outer
-      toMaybe (within outer real)
-        "\{key} must be outside \{outerKey}, but \{path} leads to \{real}, inside \{outer}"
