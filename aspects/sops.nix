@@ -1,9 +1,9 @@
-{ inputs, ... }:
+{ inputs, lib, ... }:
 {
   den.aspects.sops = {
     nixos = {
       imports = [ inputs.sops-nix.nixosModules.sops ];
-      sops.defaultSopsFile = ../secrets/general.yaml;
+      sops.defaultSopsFile = lib.mkDefault ../secrets/general.yaml;
       sops.age = {
         keyFile = "/var/sops/key.txt";
         sshKeyPaths = [ ];

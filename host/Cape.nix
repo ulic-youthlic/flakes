@@ -80,6 +80,7 @@
           ./Cape/_hardware-configuration.nix
           ./Cape/_networking.nix
         ];
+        sops.defaultSopsFile = ../secrets/cape.yaml;
         users = {
           mutableUsers = false;
           users.alice.openssh.authorizedKeys.keyFiles = [ ./Cape/cape.pub ];

@@ -41,8 +41,8 @@
         }
         {
           sops.secrets = {
-            "juicity/uuid" = { };
-            "juicity/password" = { };
+            "juicity/uuid".sopsFile = ../../secrets/cape.yaml;
+            "juicity/password".sopsFile = ../../secrets/cape.yaml;
           };
         }
       ];

@@ -13,8 +13,8 @@
           home.packages = [ pkgs.rustypaste-cli ];
           sops = {
             secrets = {
-              ${cfg.sops.auth.secret} = { };
-              ${cfg.sops.delete.secret} = { };
+              ${cfg.sops.auth.secret}.sopsFile = ../secrets/cape.yaml;
+              ${cfg.sops.delete.secret}.sopsFile = ../secrets/cape.yaml;
             };
             templates."rustypaste-config.toml" = {
               path = "${config.xdg.configHome}/rustypaste/config.toml";
