@@ -50,10 +50,6 @@
             secret = "ssh-private-key/tytonidae";
             path = "/home/david/.ssh/id_ed25519_tytonidae";
           };
-          akun = {
-            secret = "ssh-private-key/akun";
-            path = "/home/david/.ssh/id_ed25519_akun";
-          };
           cape = {
             secret = "ssh-private-key/cape";
             path = "/home/david/.ssh/id_ed25519_cape";

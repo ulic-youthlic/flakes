@@ -7,7 +7,6 @@ Hey, you. This is my nixos configurations.
 |  Machine  | Users |  OS   |
 | :-------: | :---: | :---: |
 | Tytonidae | david | NixOS |
-|   Akun    | david | NixOS |
 |   Cape    | alice | NixOS |
 
 ---
@@ -17,12 +16,6 @@ Hey, you. This is my nixos configurations.
 | Specialisation | DE / WM |       Shell       |   Editor    |      Terminal       |     Launcher      |   Browser   | DM  |
 | :------------: | :-----: | :---------------: | :---------: | :-----------------: | :---------------: | :---------: | :-: |
 |    default     |  niri   | fish + bash + ion | helix + zed | ghostty + alacritty | noctalia launcher | zen-browser | ly  |
-
-- david@Akun
-
-| Specialisation | DE / WM |    Shell    |   Editor    |      Terminal       |     Launcher      |   Browser   | DM  |
-| :------------: | :-----: | :---------: | :---------: | :-----------------: | :---------------: | :---------: | :-: |
-|    default     |  niri   | fish + bash | helix + zed | ghostty + alacritty | noctalia launcher | zen-browser | ly  |
 
 - alice@Cape
 
