@@ -29,7 +29,7 @@
         };
       };
       radicle-seed = {
-        publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBbQrJNWcWsFncTX4w/hkhz6zPNwHrTjA+6lnq5dmu/s radicle";
+        publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIImW9X9UOR0LmPnuBDQ0mBMtQUknA/RMp32+e/3YoRUP radicle";
         sops = {
           secret = "ssh-private-key/radicle/Cape";
           path = "/run/secrets/ssh-private-key/radicle/Cape";
@@ -73,20 +73,26 @@
         rustypaste
         nftables
       ];
-      nixos = {
-        imports = [
-          ./Cape/_configuration.nix
-          ./Cape/_disko-config.nix
-          ./Cape/_hardware-configuration.nix
-          ./Cape/_networking.nix
-        ];
-        sops.defaultSopsFile = ../secrets/cape.yaml;
-        users = {
-          mutableUsers = false;
-          users.alice.openssh.authorizedKeys.keyFiles = [ ./Cape/cape.pub ];
+      nixos =
+        { config, ... }:
+        {
+          imports = [
+            ./Cape/_configuration.nix
+            ./Cape/_disko-config.nix
+            ./Cape/_hardware-configuration.nix
+            ./Cape/_networking.nix
+          ];
+          sops.defaultSopsFile = ../secrets/cape.yaml;
+          sops.secrets."passwd/alice".neededForUsers = true;
+          users = {
+            mutableUsers = false;
+            users.alice = {
+              hashedPasswordFile = config.sops.secrets."passwd/alice".path;
+              openssh.authorizedKeys.keyFiles = [ ./Cape/cape.pub ];
+            };
+          };
+          services.rqbit.httpHost = "0.0.0.0";
         };
-        services.rqbit.httpHost = "0.0.0.0";
-      };
     };
   };
 }

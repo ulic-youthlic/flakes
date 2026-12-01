@@ -24,7 +24,6 @@
       { lib, pkgs, ... }:
       {
         users.users.alice = {
-          initialHashedPassword = "***REMOVED***";
           isNormalUser = true;
           description = "alice";
           extraGroups = [
