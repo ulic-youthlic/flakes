@@ -30,20 +30,7 @@ radius_bottom_right = 0
 radius_top_right = 0
 scale = 1.350000012665987
 shadow = false
-start = [
-  "cat",
-  "widget",
-  "caffeine",
-  "network",
-  "bluetooth",
-  "weather",
-  "wallpaper",
-  "media",
-  "privacy",
-  "bar",
-  "mail",
-  "toggle",
-]
+start = ["cat", "caffeine", "network", "bluetooth", "weather", "wallpaper", "media", "privacy"]
 thickness = 47
 
 [brightness]
@@ -160,11 +147,6 @@ position = "top_center"
 position_vertical = "center_left"
 scale = 0.80000000000000004
 
-[plugin_settings."h-jangra/keyviz"]
-enabled_by_default = false
-max_keys = 7
-timeout_ms = 1000
-
 [plugin_settings."noctalia/screen_recorder"]
 audio_codec = "flac"
 color_range = "full"
@@ -252,18 +234,12 @@ show_label = false
 [widget.cat]
 type = "dotnetrob/cat:cat"
 
-[widget.cat.actions]
-left = "panel-toggle tordex/nvtop:panel gpu"
-
 [widget.date]
 scale = 0.75
 vertical_format = "{:%H\\n%M\\n-\\n%m\\n%d}"
 
 [widget.input_volume]
 show_label = false
-
-[widget.mail]
-type = "mdj2812/thunderbird-companion:mail"
 
 [widget.media]
 hide_when_no_media = true
@@ -284,18 +260,12 @@ type = "noctalia/screen_recorder:recorder"
 [widget.sysmon]
 show_value = false
 
-[widget.toggle]
-type = "0lucasmatheus/awwwall:toggle"
-
 [widget.tray]
 drawer = true
 pinned = ["Fcitx"]
 
 [widget.weather]
 show_temperature = false
-
-[widget.widget]
-type = "h-jangra/keyviz:widget"
 
 [widget.workspaces]
 hide_when_empty = true
