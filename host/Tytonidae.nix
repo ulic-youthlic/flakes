@@ -130,6 +130,7 @@
         awscli
         rustypaste-cli
         incus
+        guix.emacs
       ];
       homeManager =
         { pkgs, ... }:
