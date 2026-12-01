@@ -21,7 +21,7 @@
               mode = "0440";
               content = ''
                 {
-                  "listen": "[::]:7890",
+                  "listen": "127.0.0.1:7890",
                   "server": "${config.sops.placeholder."juicity/serverIp"}:23182",
                   "uuid": "${config.sops.placeholder."juicity/uuid"}",
                   "password": "${config.sops.placeholder."juicity/password"}",
@@ -36,9 +36,6 @@
           services.juicity.client = {
             enable = true;
             configFile = "${config.sops.templates."juicity-client-config.json".path}";
-            allowedOpenFirewallPorts = [
-              7890
-            ];
             group = "juicity";
           };
         }

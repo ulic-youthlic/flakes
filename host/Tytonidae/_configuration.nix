@@ -23,7 +23,6 @@
     btop
     wechat
     nvtopPackages.full
-    localsend
     jq
     onefetch
     zulip

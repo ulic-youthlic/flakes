@@ -67,6 +67,7 @@
         helix
         backlight
         i18n
+        localsend
         kanata
         kdeconnect
         obs

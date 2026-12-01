@@ -77,6 +77,5 @@
         };
       };
     };
-    firewall.enable = false;
   };
 }

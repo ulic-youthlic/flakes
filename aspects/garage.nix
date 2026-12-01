@@ -36,6 +36,10 @@
             };
           };
         };
+        networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [
+          8491
+          8494
+        ];
       };
     };
 }
