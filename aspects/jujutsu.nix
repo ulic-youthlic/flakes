@@ -61,7 +61,7 @@
                   template-aliases = {
                     "format_short_signature(signature)" = "signature";
                   };
-                  reverts = {
+                  revsets = {
                     bookmark-advance-to = "closest_pushable(@)";
                   };
                   revset-aliases = {
@@ -88,7 +88,7 @@
             }
             (lib.mkIf (signingKey != null) {
               programs.jujutsu.settings = {
-                reverts.git-sign-on-push = "~signed() & mine()";
+                revsets.git-sign-on-push = "~signed() & mine()";
                 signing = {
                   key = signingKey;
                   behavior = "drop";
