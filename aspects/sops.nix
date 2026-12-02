@@ -4,7 +4,7 @@
     nixos = {
       imports = [ inputs.sops-nix.nixosModules.sops ];
       sops = {
-        defaultSopsFile = lib.mkDefault ../secrets/general.yaml;
+        defaultSopsFile = lib.mkDefault ../secrets/tytonidae.yaml;
         gnupg.sshKeyPaths = [ ];
         age = {
           keyFile = "/var/sops/key.txt";
