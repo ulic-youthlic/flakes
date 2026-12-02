@@ -12,18 +12,37 @@
       includes =
         lib.optional (keys != { } || configSecret != null) den.aspects.sops
         ++ lib.optional (keys != { }) {
-          homeManager.sops.secrets = lib.mapAttrs' (
-            _: key: lib.nameValuePair key.secret ({ mode = "0600"; } // removeAttrs key [ "secret" ])
-          ) keys;
-        }
-        ++ lib.optional (configSecret != null) {
-          homeManager = {
-            programs.ssh.includes = [ configSecret.path ];
-            sops.secrets.${configSecret.secret} = {
+          nixos.sops.secrets = lib.mapAttrs' (
+            _: key:
+            lib.nameValuePair key.secret {
+              owner = user.userName;
               mode = "0400";
             }
-            // removeAttrs configSecret [ "secret" ];
-          };
+          ) keys;
+          homeManager =
+            { config, osConfig, ... }:
+            {
+              home.file = lib.mapAttrs' (
+                _: key:
+                lib.nameValuePair key.path {
+                  source = config.lib.file.mkOutOfStoreSymlink osConfig.sops.secrets.${key.secret}.path;
+                  # Replaces the link the home-manager sops module used to own.
+                  force = true;
+                }
+              ) keys;
+            };
+        }
+        ++ lib.optional (configSecret != null) {
+          nixos.sops.secrets.${configSecret.secret} = {
+            owner = user.userName;
+            mode = "0400";
+          }
+          // removeAttrs configSecret [ "secret" ];
+          homeManager =
+            { osConfig, ... }:
+            {
+              programs.ssh.includes = [ osConfig.sops.secrets.${configSecret.secret}.path ];
+            };
         };
 
       homeManager =

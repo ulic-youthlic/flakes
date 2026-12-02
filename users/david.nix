@@ -34,14 +34,8 @@
         realName = "Showoff6558";
       };
     };
-    git.sops = {
-      secret = "git-credential";
-      path = "/home/david/.config/sops-nix/secrets/git-credential";
-    };
-    awscli.sops = {
-      secret = "awscli";
-      path = "/home/david/.config/sops-nix/secrets/awscli";
-    };
+    git.sops.secret = "git-credential";
+    awscli.sops.secret = "awscli";
     openssh = {
       settings =
         let
@@ -73,7 +67,6 @@
         };
         config = {
           secret = "ssh-config";
-          path = "/home/david/.config/sops-nix/secrets/ssh-config";
           format = "yaml";
           sopsFile = ../secrets/ssh-config.yaml;
         };

@@ -45,10 +45,14 @@ in
         includes = lib.optionals (credential != null) [
           den.aspects.sops
           {
-            homeManager = {
-              sops.secrets.${credential.secret}.path = credential.path;
-              systemd.user.services.radicle-node.Service.EnvironmentFile = [ credential.path ];
-            };
+            nixos.sops.secrets.${credential.secret}.owner = user.userName;
+            homeManager =
+              { osConfig, ... }:
+              {
+                systemd.user.services.radicle-node.Service.EnvironmentFile = [
+                  osConfig.sops.secrets.${credential.secret}.path
+                ];
+              };
           }
         ];
         homeManager = {

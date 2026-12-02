@@ -12,16 +12,8 @@
           generateKey = false;
         };
       };
-    };
-    homeManager = {
-      imports = [ inputs.sops-nix.homeManagerModules.sops ];
-      sops = {
-        age = {
-          keyFile = "/var/sops/key.txt";
-          generateKey = false;
-        };
-        defaultSopsFile = ../secrets/general.yaml;
-      };
+      # Users get their secrets through `owner`, never the key itself.
+      systemd.tmpfiles.rules = [ "z /var/sops/key.txt 0400 root root -" ];
     };
 
     cli.homeManager =

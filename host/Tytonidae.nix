@@ -11,10 +11,7 @@
       cudaSupport = true;
       users.david = lib.recursiveUpdate den.users.david {
         awscli.endpoint = "http://localhost:8491";
-        radicle.sops = {
-          secret = "radicle/Tytonidae";
-          path = "/home/david/.config/sops-nix/secrets/radicle/Tytonidae";
-        };
+        radicle.sops.secret = "radicle/Tytonidae";
         rustypaste-cli = {
           url = den.hosts.x86_64-linux.Cape.rustypaste.url;
           sops = {
