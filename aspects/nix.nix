@@ -8,7 +8,8 @@
     }:
     {
       sops.secrets."access-tokens" = {
-        mode = "0444";
+        mode = "0440";
+        group = "wheel";
       };
       nix = {
         package = pkgs.nixVersions.latest;
