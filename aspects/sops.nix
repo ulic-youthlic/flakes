@@ -3,11 +3,14 @@
   den.aspects.sops = {
     nixos = {
       imports = [ inputs.sops-nix.nixosModules.sops ];
-      sops.defaultSopsFile = lib.mkDefault ../secrets/general.yaml;
-      sops.age = {
-        keyFile = "/var/sops/key.txt";
-        sshKeyPaths = [ ];
-        generateKey = false;
+      sops = {
+        defaultSopsFile = lib.mkDefault ../secrets/general.yaml;
+        gnupg.sshKeyPaths = [ ];
+        age = {
+          keyFile = "/var/sops/key.txt";
+          sshKeyPaths = [ ];
+          generateKey = false;
+        };
       };
     };
     homeManager = {

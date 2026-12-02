@@ -48,8 +48,8 @@
         }
         {
           sops.secrets = {
-            "juicity/uuid" = { };
-            "juicity/password" = { };
+            "juicity/uuid".sopsFile = ../../secrets/shared.yaml;
+            "juicity/password".sopsFile = ../../secrets/shared.yaml;
           };
         }
       ];

@@ -89,11 +89,13 @@
               group = "rustypaste";
               mode = "0440";
               inherit (cfg.sops.auth) path;
+              sopsFile = ../secrets/shared.yaml;
             };
             ${cfg.sops.delete.secret} = {
               group = "rustypaste";
               mode = "0440";
               inherit (cfg.sops.delete) path;
+              sopsFile = ../secrets/shared.yaml;
             };
           };
           environment.systemPackages = [ package ];
