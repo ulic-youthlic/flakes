@@ -17,14 +17,28 @@
     };
 
     cli.homeManager =
-      { pkgs, ... }:
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
+      let
+        gpgPinentry = config.services.gpg-agent.pinentry.package;
+        pinentry =
+          if config.services.gpg-agent.enable && gpgPinentry != null then gpgPinentry else pkgs.pinentry-tty;
+      in
       {
         home = {
           packages = with pkgs; [
             sops
             age
+            rbw
+            # rbw runs `pinentry` from PATH; its config stays mutable, so the Bitwarden email stays out of this repo.
+            (writeShellScriptBin "pinentry" ''exec ${lib.getExe pinentry} "$@"'')
           ];
-          sessionVariables.SOPS_AGE_KEY_FILE = "/var/sops/key.txt";
+          # The admin key lives only in Bitwarden.
+          sessionVariables.SOPS_AGE_KEY_CMD = "rbw get 'sops admin'";
         };
       };
   };
