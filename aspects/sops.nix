@@ -24,10 +24,13 @@
     cli.homeManager =
       { pkgs, ... }:
       {
-        home.packages = with pkgs; [
-          sops
-          age
-        ];
+        home = {
+          packages = with pkgs; [
+            sops
+            age
+          ];
+          sessionVariables.SOPS_AGE_KEY_FILE = "/var/sops/key.txt";
+        };
       };
   };
 }
