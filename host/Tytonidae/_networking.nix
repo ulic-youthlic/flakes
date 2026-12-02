@@ -55,6 +55,7 @@
     };
   };
 
+  services.resolved.settings.Resolve.LLMNR = false;
   networking = {
     networkmanager.enable = false;
     useDHCP = false;

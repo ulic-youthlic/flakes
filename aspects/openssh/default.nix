@@ -5,7 +5,7 @@
     settings = {
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
-      X11Forwarding = true;
+      X11Forwarding = false;
       PermitRootLogin = "no";
       LogLevel = "VERBOSE";
       Macs = [

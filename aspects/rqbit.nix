@@ -4,6 +4,7 @@
       pkgs,
       lib,
       host,
+      config,
       ...
     }:
     let
@@ -15,8 +16,14 @@
     {
       services.rqbit = {
         enable = true;
-        openFirewall = true;
         httpPort = 9092;
+      };
+      networking.firewall = {
+        allowedTCPPorts = [ config.services.rqbit.peerPort ];
+        allowedUDPPorts = [ config.services.rqbit.peerPort ];
+        interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [
+          config.services.rqbit.httpPort
+        ];
       };
       users.groups.rqbit.members = map (user: user.userName) (lib.attrValues host.users);
       sops.secrets.${cfg.sops.secret}.path = cfg.sops.path;
