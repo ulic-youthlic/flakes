@@ -43,7 +43,19 @@
       path = "/home/david/.config/sops-nix/secrets/awscli";
     };
     openssh = {
-      settings."github.com".AddKeysToAgent = "yes";
+      settings =
+        let
+          forge = {
+            IdentityFile = "~/.ssh/id_ed25519_tytonidae";
+            IdentitiesOnly = "yes";
+            AddKeysToAgent = "yes";
+          };
+        in
+        {
+          "github.com" = forge;
+          "forgejo.youthlic.social" = forge;
+          "tangled.org" = forge;
+        };
       sops = {
         keys = {
           tytonidae = {
