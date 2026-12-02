@@ -19,6 +19,12 @@ let
     "${host.name}" = {
       inherit (host.deploy) hostname;
       sshUser = "deploy";
+      sshOpts = [
+        "-i"
+        "~/.ssh/id_ed25519_deploy"
+        "-o"
+        "IdentitiesOnly=yes"
+      ];
       interactiveSudo = true;
       profiles = {
         system = {
