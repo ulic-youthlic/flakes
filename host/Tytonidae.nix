@@ -123,7 +123,6 @@
         radicle
         spotify
         kdenlive
-        ion
         aria2
         awscli
         rustypaste-cli
