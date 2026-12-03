@@ -13,7 +13,6 @@
       gpg
       openssh.client
       xdg-dirs
-      atuin
       bash
       direnv
       fish

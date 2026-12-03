@@ -106,7 +106,6 @@
       mergiraf
       thunderbird
       xdg-dirs
-      atuin
       bash
       direnv
       eza
