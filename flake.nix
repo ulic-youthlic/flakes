@@ -16,14 +16,6 @@
       owner = "gepbird";
       repo = "nixpkgs-patcher";
     };
-    nixpkgs-patch-init-plangothic = {
-      url = "https://github.com/NixOS/nixpkgs/pull/554912.patch";
-      flake = false;
-    };
-    nixpkgs-patch-fix-wechat = {
-      url = "https://github.com/NixOS/nixpkgs/pull/582052.patch";
-      flake = false;
-    };
     nixpkgs-multiverse = {
       type = "github";
       owner = "fzakaria";

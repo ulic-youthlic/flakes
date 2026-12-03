@@ -22,7 +22,7 @@
 
     btop
     wechat
-    nvtopPackages.full
+    nvtop
     jq
     onefetch
     zulip
