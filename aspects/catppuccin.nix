@@ -11,6 +11,7 @@
       ];
       catppuccin = {
         enable = true;
+        autoEnable = true;
         flavor = "latte";
         tty.flavor = "mocha";
         fish.flavor = "mocha";
@@ -26,6 +27,7 @@
       ];
       catppuccin = {
         enable = true;
+        autoEnable = true;
         flavor = "latte";
 
         # Otherwise catppuccin.enable sets Papirus-Light as the GTK icon theme
