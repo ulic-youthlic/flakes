@@ -1,21 +1,23 @@
 {
   den.overlays.noctalia-theme-sync =
     {
-      final,
-      prev,
       buildIdrisTool,
+      final,
+      noctalia,
+      prev,
+      xsettings-theme,
     }:
     {
       noctalia-theme-sync = buildIdrisTool {
         pname = "noctalia-theme-sync";
-        # From `final`, because overlays compose in name order and
-        # xsettings-theme's comes after this one.
         runtimeInputs = [
+          # From final: after all overlays, nixpkgs replaces coreutils with the
+          # stdenv's own build, so prev.coreutils is a different derivation.
           final.coreutils
-          final.dbus
-          final.dconf
-          final.noctalia
-          final.xsettings-theme
+          prev.dbus
+          prev.dconf
+          noctalia.noctalia
+          xsettings-theme.xsettings-theme
         ];
         meta = {
           description = "Keep GTK and Qt light/dark themes in step with the Noctalia theme mode";

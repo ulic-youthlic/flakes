@@ -1,10 +1,6 @@
 {
   den.overlays.btrbk-backup =
-    {
-      final,
-      prev,
-      buildIdrisTool,
-    }:
+    { buildIdrisTool, prev }:
     {
       btrbk-backup = prev.callPackage ./_package.nix { inherit buildIdrisTool; };
     };

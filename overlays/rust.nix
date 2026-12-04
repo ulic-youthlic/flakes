@@ -1,11 +1,7 @@
-{ denOverlay, ... }:
 {
   # Builds the workspace crate named <pname>.
-  den.overlays.buildRustTool = denOverlay.lib.inject (
-    { final }:
-    let
-      inherit (final) lib;
-    in
+  den.overlayArgs.buildRustTool =
+    { lib, prev }:
     {
       pname,
       version ? (lib.importTOML ../Cargo.toml).workspace.package.version,
@@ -22,7 +18,7 @@
         ];
       };
     in
-    final.rustPlatform.buildRustPackage (
+    prev.rustPlatform.buildRustPackage (
       {
         inherit pname version;
         src = source;
@@ -43,6 +39,5 @@
         }
         // meta;
       }
-    )
-  );
+    );
 }

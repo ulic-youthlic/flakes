@@ -1,11 +1,10 @@
 {
-  den.overlays.editor-runtime = { final, prev, ... }: {
+  den.overlays.editor-runtime = { idris2, prev }: {
     editor-runtime = prev.buildEnv {
       name = "editor-runtime";
       paths = with prev; [
         nixfmt
-        # From final: overlays apply in name order, and idris2's comes later.
-        final.idris2Packages.idris2Lsp
+        idris2.idris2Packages.idris2Lsp
         lua-language-server
         bash-language-server
         shfmt

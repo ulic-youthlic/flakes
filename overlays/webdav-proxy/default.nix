@@ -1,10 +1,6 @@
 {
   den.overlays.webdav-proxy =
-    {
-      final,
-      prev,
-      buildGoTool,
-    }:
+    { buildGoTool, prev }:
     {
       webdav-proxy = prev.callPackage ./_package.nix { inherit buildGoTool; };
     };

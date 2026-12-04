@@ -1,10 +1,6 @@
 {
   den.overlays.xsettings-theme =
-    {
-      final,
-      prev,
-      buildRustTool,
-    }:
+    { buildRustTool, prev }:
     {
       xsettings-theme = prev.callPackage ./_package.nix { inherit buildRustTool; };
     };

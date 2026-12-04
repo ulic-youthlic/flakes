@@ -1,10 +1,14 @@
-{ inputs, denOverlay, ... }: {
+{ inputs, ... }: {
   den.overlays.gomod2nix =
     { final, prev }:
     inputs.gomod2nix.overlays.default final prev;
 
-  den.overlays.buildGoTool = denOverlay.lib.inject (
-    { final }:
+  den.overlayArgs.buildGoTool =
+    {
+      gomod2nix,
+      lib,
+      prev,
+    }:
     {
       pname,
       version ? "0.1.0",
@@ -13,22 +17,22 @@
     }@args:
     let
       # Also passed as pwd, which buildGoApplication adds to the derivation.
-      source = final.lib.fileset.toSource {
+      source = lib.fileset.toSource {
         root = ../.;
-        fileset = final.lib.fileset.unions [
+        fileset = lib.fileset.unions [
           ../go.mod
-          (final.lib.fileset.maybeMissing ../go.sum)
+          (lib.fileset.maybeMissing ../go.sum)
           ../cmd
         ];
       };
     in
-    final.buildGoApplication (
+    gomod2nix.buildGoApplication (
       {
         inherit pname version;
         src = source;
         pwd = source;
         modules = ../gomod2nix.toml;
-        inherit (final) go;
+        inherit (prev) go;
         subPackages = [ "cmd/${pname}" ];
       }
       // args
@@ -38,6 +42,5 @@
         }
         // meta;
       }
-    )
-  );
+    );
 }

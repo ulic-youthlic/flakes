@@ -1,10 +1,6 @@
 {
   den.overlays.pinentry-selector =
-    {
-      final,
-      prev,
-      buildBashTool,
-    }:
+    { buildBashTool, prev }:
     {
       pinentry-selector = buildBashTool {
         pname = "pinentry-selector";

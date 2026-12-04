@@ -83,11 +83,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1787043570,
-        "narHash": "sha256-RfZeVTjewLAwVM1mnh1baZl89NzvxssMyUm5aPU/pLM=",
+        "lastModified": 1796383442,
+        "narHash": "sha256-UV7b147bgtTKLB5SUsLJWhTxCC6KTmUIrjj/SfSMlAE=",
         "owner": "ulic-youthlic",
         "repo": "den-overlays",
-        "rev": "b044b9bb193182e5ffc053f97f2daca7b29e1b14",
+        "rev": "60b765375a81f9b79f1e98193499f359369a5ce5",
         "type": "github"
       },
       "original": {
@@ -457,15 +457,15 @@
         ]
       },
       "locked": {
-        "lastModified": 1778686186,
-        "narHash": "sha256-oxjrcHFSV2+Rxg4LE4Hupa5HjleTvU1Ir6jp5SburLE=",
-        "owner": "denful",
+        "lastModified": 1783166429,
+        "narHash": "sha256-oktsDBoufvZS0cKlo8sMFV2j/KmN+ZPrtzOZ6ioaDQk=",
+        "owner": "kleisli-io",
         "repo": "nix-effects",
-        "rev": "c3c68a45deb892d028711eeff8b80937e30a90dd",
+        "rev": "55ec2657c3c37e178c7730992a0f510739c1f945",
         "type": "github"
       },
       "original": {
-        "owner": "denful",
+        "owner": "kleisli-io",
         "repo": "nix-effects",
         "type": "github"
       }

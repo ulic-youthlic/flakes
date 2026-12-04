@@ -1,9 +1,8 @@
-{ denOverlay, ... }:
 {
   # Builds scripts/<pname>.sh with writeShellApplication, so the script holds
   # only its body.
-  den.overlays.buildBashTool = denOverlay.lib.inject (
-    { final }:
+  den.overlayArgs.buildBashTool =
+    { prev }:
     {
       pname,
       # The executable's name, for a script that stands in for another program.
@@ -12,7 +11,7 @@
       runtimeEnv ? null,
       meta ? { },
     }:
-    final.writeShellApplication {
+    prev.writeShellApplication {
       inherit
         name
         runtimeInputs
@@ -23,6 +22,5 @@
         mainProgram = name;
       }
       // meta;
-    }
-  );
+    };
 }

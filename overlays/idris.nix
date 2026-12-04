@@ -1,4 +1,4 @@
-{ inputs, denOverlay, ... }:
+{ inputs, ... }:
 {
   # nixpkgs' recipes, built from the Idris2 and LSP-lib commits that
   # idris2-lsp's flake.lock pins, because idris2-lsp only builds against those.
@@ -33,10 +33,13 @@
   # program nor reruns `installCheck`, the attributes of a check of the
   # program itself. idris/<pname>/<pname>.1.md, in Markdown with lowdown's
   # man metadata, becomes the man page.
-  den.overlays.buildIdrisTool = denOverlay.lib.inject (
-    { final }:
+  den.overlayArgs.buildIdrisTool =
+    {
+      idris2,
+      lib,
+      prev,
+    }:
     let
-      inherit (final) lib;
       # Without the Markdown, so that editing a manual doesn't recompile the
       # program, and check it again.
       sourceOf =
@@ -46,7 +49,7 @@
           fileset = lib.fileset.difference dir (lib.fileset.fileFilter (file: file.hasExt "md") dir);
         };
       scriptLib =
-        (final.idris2Packages.buildIdris {
+        (idris2.idris2Packages.buildIdris {
           ipkgName = "script-lib";
           version = "0.1.0";
           src = sourceOf ../idris/script-lib;
@@ -66,7 +69,7 @@
     }@args:
     let
       built =
-        (final.idris2Packages.buildIdris (
+        (idris2.idris2Packages.buildIdris (
           removeAttrs args [
             "pname"
             "runtimeInputs"
@@ -101,11 +104,11 @@
       manualSource = ../idris + "/${pname}/${pname}.1.md";
       manual =
         if builtins.pathExists manualSource then
-          final.runCommand "${pname}-manual"
+          prev.runCommand "${pname}-manual"
             {
               nativeBuildInputs = [
-                final.lowdown
-                final.mandoc
+                prev.lowdown
+                prev.mandoc
               ];
             }
             ''
@@ -126,10 +129,10 @@
         };
       })
     else
-      final.stdenv.mkDerivation {
+      prev.stdenv.mkDerivation {
         inherit pname version;
         dontUnpack = true;
-        nativeBuildInputs = [ final.makeBinaryWrapper ];
+        nativeBuildInputs = [ prev.makeBinaryWrapper ];
         installPhase = ''
           runHook preInstall
           ${
@@ -146,6 +149,5 @@
         '';
         passthru = { inherit unwrapped manual; };
         meta = meta';
-      }
-  );
+      };
 }
