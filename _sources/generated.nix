@@ -30,6 +30,20 @@
     };
     date = "2026-07-30";
   };
+  idris2-lsp = {
+    pname = "idris2-lsp";
+    version = "9a2f0ad6a95815fe3ed438ddba08c95574a4de54";
+    src = fetchFromGitHub {
+      owner = "idris-community";
+      repo = "idris2-lsp";
+      rev = "9a2f0ad6a95815fe3ed438ddba08c95574a4de54";
+      fetchSubmodules = false;
+      sha256 = "sha256-2bzsSxoI1JAIimxg91PT0ft4GAhgl99NJfCNk+vvsew=";
+    };
+    extract = {
+      "flake.lock" = ./. + "/sha256-2bzsSxoI1JAIimxg91PT0ft4GAhgl99NJfCNk+vvsew=/flake.lock";
+    };date = "2026-08-01";
+  };
   juicity-rs = {
     pname = "juicity-rs";
     version = "v1.1.5";

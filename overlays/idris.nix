@@ -1,26 +1,30 @@
-{ inputs, ... }:
 {
   # nixpkgs' recipes, built from the Idris2 and LSP-lib commits that
   # idris2-lsp's flake.lock pins, because idris2-lsp only builds against those.
+  # nvfetcher extracts that flake.lock into _sources.
   den.overlays.idris2 =
-    { final, prev }:
+    {
+      final,
+      prev,
+      nvSources,
+    }:
     let
-      lock = final.lib.importJSON "${inputs.idris2-lsp}/flake.lock";
-      locked = name: builtins.fetchTree lock.nodes.${lock.nodes.root.inputs.${name}}.locked;
+      source = nvSources.idris2-lsp;
+      lock = final.lib.importJSON source.extract."flake.lock";
+      locked = name: fetchTree lock.nodes.${lock.nodes.root.inputs.${name}}.locked;
       sources = {
         Idris2 = locked "idris";
         LSP-lib = locked "lspLib";
-        idris2-lsp = inputs.idris2-lsp;
+        idris2-lsp = source.src;
       };
       # The recipes fetch each of these repositories with one call.
       fetchFromGitHub = { repo, ... }: sources.${repo};
-      date = inputs.idris2-lsp.lastModifiedDate;
     in
     {
       idris2 = prev.idris2.override { inherit fetchFromGitHub; };
       idris2Packages = prev.idris2Packages // {
         idris2Lsp = (prev.idris2Packages.idris2Lsp.override { inherit fetchFromGitHub; }).overrideAttrs {
-          version = "${builtins.substring 0 4 date}-${builtins.substring 4 2 date}-${builtins.substring 6 2 date}";
+          version = source.date;
           # src changes through the fetchFromGitHub override, which this check
           # can't see.
           __intentionallyOverridingVersion = true;

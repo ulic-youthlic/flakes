@@ -41,6 +41,29 @@
         },
         "version": "d11e2ca1f45618a9ac0756368255154b1e50f022"
     },
+    "idris2-lsp": {
+        "cargoLock": null,
+        "date": "2026-08-01",
+        "extract": {
+            "flake.lock": "sha256-2bzsSxoI1JAIimxg91PT0ft4GAhgl99NJfCNk+vvsew=/flake.lock"
+        },
+        "name": "idris2-lsp",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "idris-community",
+            "repo": "idris2-lsp",
+            "rev": "9a2f0ad6a95815fe3ed438ddba08c95574a4de54",
+            "sha256": "sha256-2bzsSxoI1JAIimxg91PT0ft4GAhgl99NJfCNk+vvsew=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "9a2f0ad6a95815fe3ed438ddba08c95574a4de54"
+    },
     "juicity-rs": {
         "cargoLock": {
             "Cargo.lock": [

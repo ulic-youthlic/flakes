@@ -350,22 +350,6 @@
         "type": "github"
       }
     },
-    "idris2-lsp": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1785568192,
-        "narHash": "sha256-2bzsSxoI1JAIimxg91PT0ft4GAhgl99NJfCNk+vvsew=",
-        "owner": "idris-community",
-        "repo": "idris2-lsp",
-        "rev": "9a2f0ad6a95815fe3ed438ddba08c95574a4de54",
-        "type": "github"
-      },
-      "original": {
-        "owner": "idris-community",
-        "repo": "idris2-lsp",
-        "type": "github"
-      }
-    },
     "import-tree": {
       "locked": {
         "lastModified": 1788467110,
@@ -688,7 +672,6 @@
         "gomod2nix": "gomod2nix",
         "helium-nix": "helium-nix",
         "home-manager": "home-manager",
-        "idris2-lsp": "idris2-lsp",
         "import-tree": "import-tree",
         "lanzaboote": "lanzaboote",
         "niri": "niri",

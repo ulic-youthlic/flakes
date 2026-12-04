@@ -19,3 +19,8 @@ git.fetchSubmodules = true
 fetch.github = "juicity/juicity-rs"
 src.github = "juicity/juicity-rs"
 cargo_lock = ["Cargo.lock"]
+
+[idris2-lsp]
+fetch.github = "idris-community/idris2-lsp"
+src.git = "https://github.com/idris-community/idris2-lsp.git"
+extract = ["flake.lock"]
